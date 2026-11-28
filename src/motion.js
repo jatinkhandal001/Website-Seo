@@ -34,7 +34,7 @@ export function installPortfolioMotion(gsap, ScrollTrigger) {
           gsap.to(hero.querySelector('.hero-system-drawing'), {
             y: -18,
             ease: 'none',
-            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .8 },
+            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
           })
         }
       }
@@ -45,15 +45,9 @@ export function installPortfolioMotion(gsap, ScrollTrigger) {
           gsap.fromTo(heading, { x: isMobile ? -8 : -22 }, {
             x: 0,
             ease: 'none',
-            scrollTrigger: { trigger: section, start: 'top 88%', end: 'top 48%', scrub: .7 },
+            scrollTrigger: { trigger: section, start: 'top 88%', end: 'top 48%', scrub: true },
           })
         }
-
-        gsap.fromTo(section, { '--scroll-offset': isMobile ? '-8px' : '-18px' }, {
-          '--scroll-offset': isMobile ? '8px' : '18px',
-          ease: 'none',
-          scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: .8 },
-        })
 
         const body = section.querySelector('.sec-body')
         const targets = body ? Array.from(body.children) : []

@@ -320,7 +320,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.05; }
 .tech-canvas-caption { display: flex; justify-content: space-between; gap: .7rem; padding: .75rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font: 400 .57rem var(--mono); letter-spacing: .08em; }
 .tech-canvas-caption span { color: var(--vermilion); }
 
-/* Large horizontal project stories. GSAP pins only on desktop without reduced motion. */
+/* Project stories stay in normal flow for uninterrupted vertical scrolling. */
 .projects-section {
   --project-bg: #e8eef9;
   --project-ink: #172d4d;
@@ -343,30 +343,23 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.05; }
   scroll-margin-top: 0;
 }
 [data-theme="dark"] .projects-section { --project-bg: #203657; --project-ink: #f2f6ff; --project-accent: #54d6e8; --project-muted: #afbdd2; --project-line: rgba(187, 204, 229, .2); }
-.projects-section.is-pinned { height: 100svh; min-height: 0; }
 .projects-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding-bottom: 1.7rem; }
 .projects-heading .section-index { color: var(--project-muted); }
 .projects-heading h2 { margin-top: 1.15rem; font-size: clamp(2.5rem, 5vw, 5.2rem); font-weight: 500; letter-spacing: -.075em; line-height: .92; }
 .projects-heading h2 em { color: var(--project-accent); font-weight: 400; background: linear-gradient(100deg, var(--cyan), var(--lavender)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .projects-heading > p { max-width: 34ch; padding-bottom: .25rem; color: var(--project-muted); font-size: .85rem; }
-.project-window { flex: 1; min-height: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.project-window::-webkit-scrollbar { display: none; }
-.project-window:focus-visible { outline-offset: -4px; }
-.projects-section.is-pinned .project-window { overflow: hidden; }
-.project-track { display: flex; width: max-content; min-width: 100%; gap: 1.2rem; }
+.project-window { min-width: 0; }
+.project-track { display: grid; width: 100%; gap: 1.2rem; }
 .project-panel {
   position: relative;
   display: grid;
-  width: min(80vw, 1320px);
   min-height: min(61vh, 650px);
-  flex: 0 0 min(80vw, 1320px);
   grid-template-columns: minmax(280px, .83fr) minmax(0, 1.17fr);
   align-items: stretch;
   gap: clamp(1.5rem, 4vw, 4.5rem);
   padding: clamp(1.2rem, 2.6vw, 2.6rem);
   border: 1px solid var(--project-line);
   background: color-mix(in srgb, var(--project-ink) 5%, var(--project-bg));
-  scroll-snap-align: start;
   isolation: isolate;
 }
 .project-panel:nth-child(even) { grid-template-columns: minmax(0, 1.17fr) minmax(280px, .83fr); }
@@ -594,11 +587,10 @@ td { color: var(--muted); }
 
 /* Restrained motion accents support the same palette without changing the editorial layouts. */
 .sec { position: relative; isolation: isolate; transition: color .35s ease, border-color .35s ease; }
-.sec::before { position: absolute; z-index: -1; top: 0; right: 0; width: min(45vw, 36rem); height: 100%; translate: 0 var(--scroll-offset, 0px); background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--cobalt) 18%, transparent), transparent 70%); animation: section-glow 15s ease-in-out infinite alternate; content: ""; pointer-events: none; }
+.sec::before { position: absolute; z-index: -1; top: 0; right: 0; width: min(45vw, 36rem); height: 100%; background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--cobalt) 18%, transparent), transparent 70%); content: ""; pointer-events: none; }
 .about-section::before, .notes-section::before { background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--lavender) 16%, transparent), transparent 70%); }
 .technology-section::before, .architecture-section::before { background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--cyan) 17%, transparent), transparent 70%); }
 .journey-section::before { background: radial-gradient(ellipse at 70% 40%, color-mix(in srgb, var(--mint) 14%, transparent), transparent 70%); }
-@keyframes section-glow { to { transform: translate3d(-10px, 8px, 0) scale(1.08); opacity: .72; } }
 .sec > h2 { color: var(--cyan); }
 .about-section > h2, .notes-section > h2 { color: var(--lavender); }
 .journey-section > h2 { color: var(--mint); }
@@ -641,7 +633,6 @@ td { color: var(--muted); }
   .site-content { padding-inline: clamp(2rem, 5vw, 4rem); }
   .hero { margin-inline: calc(clamp(2rem, 5vw, 4rem) * -1); padding-inline: clamp(2rem, 5vw, 4rem); }
   .projects-section, .contact-section { margin-inline: calc(clamp(2rem, 5vw, 4rem) * -1); padding-inline: clamp(2rem, 5vw, 4rem); }
-  .project-panel { width: min(80vw, 1200px); flex-basis: min(80vw, 1200px); }
   .tech-layout { grid-template-columns: minmax(270px, .9fr) minmax(0, 1.1fr); }
 }
 @media (max-width: 800px) {
@@ -666,7 +657,7 @@ td { color: var(--muted); }
   .architecture-summary, .architecture-description { max-width: 55ch; }
   .architecture-flow { gap: .45rem; }
   .architecture-node { padding: .65rem; }
-  .project-panel { width: 92vw; flex-basis: 92vw; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 1rem; }
+  .project-panel { grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 1rem; }
 }
 @media (max-width: 620px) {
   :root { --rail-width: 0px; }
@@ -730,12 +721,11 @@ td { color: var(--muted); }
   .tech-canvas-caption { font-size: .48rem; }
   .projects-section, .contact-section { margin-inline: -1.25rem; padding-inline: 1.25rem; }
   .projects-section { min-height: 0; padding-block: 3rem 1.2rem; }
-  .projects-section.is-pinned { height: auto; min-height: 0; overflow: visible; }
   .projects-heading { display: grid; gap: .9rem; padding-bottom: 1.2rem; }
   .projects-heading h2 { margin-top: .9rem; font-size: clamp(2.9rem, 13vw, 4rem); }
   .projects-heading > p { max-width: 40ch; font-size: .78rem; }
-  .project-window, .projects-section.is-pinned .project-window { overflow: visible; }
-  .project-track { display: grid; width: 100%; gap: .8rem; }
+  .project-window { overflow: visible; }
+  .project-track { gap: .8rem; }
   .project-panel, .project-panel:nth-child(even) {
     display: flex;
     width: 100%;

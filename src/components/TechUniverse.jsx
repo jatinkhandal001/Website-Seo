@@ -36,6 +36,11 @@ export default function TechUniverse({ active, onSelect }) {
     let resizeObserver
     let visibilityObserver
     let animationFrame = 0
+    let sceneStarted = false
+    let isVisible = false
+    let isScrolling = false
+    let scrollTimeout = 0
+    let startAnimation = () => {}
     let handlePointerMove
     let handleClick
     const geometries = []
@@ -47,6 +52,21 @@ export default function TechUniverse({ active, onSelect }) {
       console.error('Unable to initialize the technology visualization.', error)
       setError('The 3D scene is unavailable. Use the technology controls below instead.')
     }
+
+    const stopAnimation = () => {
+      cancelAnimationFrame(animationFrame)
+      animationFrame = 0
+    }
+    const handleScroll = () => {
+      isScrolling = true
+      stopAnimation()
+      window.clearTimeout(scrollTimeout)
+      scrollTimeout = window.setTimeout(() => {
+        isScrolling = false
+        startAnimation()
+      }, 160)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
 
     const loadScene = () => import('three').then(THREE => {
       if (disposed || !hostRef.current) return
@@ -203,24 +223,40 @@ export default function TechUniverse({ active, onSelect }) {
           renderer.render(scene, camera)
           animationFrame = requestAnimationFrame(animate)
         }
-        animationFrame = requestAnimationFrame(animate)
+        startAnimation = () => {
+          if (disposed || isScrolling || !isVisible || animationFrame) return
+          animationFrame = requestAnimationFrame(animate)
+        }
+        if (isVisible) startAnimation()
       }
     }).catch(handleError)
 
     if (hostRef.current && 'IntersectionObserver' in window) {
       visibilityObserver = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return
-        visibilityObserver.disconnect()
-        loadScene()
-      }, { rootMargin: '180px' })
+        isVisible = entries.some(entry => entry.isIntersecting)
+        if (isVisible) {
+          if (!sceneStarted) {
+            sceneStarted = true
+            loadScene()
+          } else {
+            startAnimation()
+          }
+        } else {
+          stopAnimation()
+        }
+      })
       visibilityObserver.observe(hostRef.current)
     } else {
+      isVisible = true
+      sceneStarted = true
       loadScene()
     }
 
     return () => {
       disposed = true
-      cancelAnimationFrame(animationFrame)
+      stopAnimation()
+      window.clearTimeout(scrollTimeout)
+      window.removeEventListener('scroll', handleScroll)
       visibilityObserver?.disconnect()
       resizeObserver?.disconnect()
       if (renderer) {
