@@ -1,0 +1,260 @@
+import { useEffect, useRef, useState } from 'react'
+
+const nodes = [
+  { name: 'React', category: 0, position: [-2.7, 1.05, 0] },
+  { name: 'JavaScript', category: 0, position: [-1.45, 1.55, .1] },
+  { name: 'TypeScript', category: 0, position: [-.2, 1.15, -.1] },
+  { name: 'Tailwind', category: 0, position: [-2.25, -.05, .2] },
+  { name: 'Python', category: 1, position: [-1.05, -.65, -.1] },
+  { name: 'FastAPI', category: 1, position: [.2, -.55, .1] },
+  { name: 'REST APIs', category: 1, position: [1.45, .2, -.1] },
+  { name: 'MongoDB', category: 2, position: [2.65, .95, .15] },
+  { name: 'AI / ML', category: 3, position: [2.25, -1.05, 0] },
+  { name: 'OAuth 2.0', category: 4, position: [.55, 1.65, .2] },
+  { name: 'Git', category: 5, position: [-2, -1.2, -.15] },
+]
+
+const connections = [
+  [0, 1], [1, 2], [2, 9], [0, 3], [3, 4], [4, 5],
+  [5, 6], [6, 7], [5, 8], [4, 8], [9, 5], [10, 0], [10, 5],
+]
+
+export default function TechUniverse({ active, onSelect }) {
+  const hostRef = useRef(null)
+  const sceneApiRef = useRef(null)
+  const onSelectRef = useRef(onSelect)
+  const activeRef = useRef(active)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    onSelectRef.current = onSelect
+  }, [onSelect])
+
+  useEffect(() => {
+    let disposed = false
+    let renderer
+    let resizeObserver
+    let visibilityObserver
+    let animationFrame = 0
+    let handlePointerMove
+    let handleClick
+    const geometries = []
+    const materials = []
+    const textures = []
+
+    const handleError = error => {
+      if (disposed) return
+      console.error('Unable to initialize the technology visualization.', error)
+      setError('The 3D scene is unavailable. Use the technology controls below instead.')
+    }
+
+    const loadScene = () => import('three').then(THREE => {
+      if (disposed || !hostRef.current) return
+
+      const host = hostRef.current
+      const scene = new THREE.Scene()
+      const camera = new THREE.PerspectiveCamera(34, 1, .1, 50)
+      camera.position.set(0, 0, 9)
+
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+      renderer.outputColorSpace = THREE.SRGBColorSpace
+      host.appendChild(renderer.domElement)
+
+      scene.add(new THREE.AmbientLight('#dceaff', 2.1))
+      const keyLight = new THREE.PointLight('#f5f7fc', 32)
+      keyLight.position.set(-3, 4, 6)
+      scene.add(keyLight)
+
+      const system = new THREE.Group()
+      scene.add(system)
+      const coreGeometry = new THREE.IcosahedronGeometry(.48, 1)
+      const coreMaterial = new THREE.MeshBasicMaterial({ color: '#4d8dff', wireframe: true, transparent: true, opacity: .8 })
+      const core = new THREE.Mesh(coreGeometry, coreMaterial)
+      system.add(core)
+      geometries.push(coreGeometry)
+      materials.push(coreMaterial)
+
+      const innerGeometry = new THREE.IcosahedronGeometry(.16, 1)
+      const innerMaterial = new THREE.MeshStandardMaterial({ color: '#38d9ff', roughness: .35, metalness: .1 })
+      const innerCore = new THREE.Mesh(innerGeometry, innerMaterial)
+      system.add(innerCore)
+      geometries.push(innerGeometry)
+      materials.push(innerMaterial)
+
+      const ringGeometry = new THREE.TorusGeometry(1.03, .007, 6, 120)
+      const ringMaterial = new THREE.MeshBasicMaterial({ color: '#a78bfa', transparent: true, opacity: .34 })
+      const ring = new THREE.Mesh(ringGeometry, ringMaterial)
+      ring.rotation.x = .55
+      ring.rotation.y = -.25
+      system.add(ring)
+      geometries.push(ringGeometry)
+      materials.push(ringMaterial)
+
+      const points = []
+      const labelSprites = []
+      nodes.forEach((node, index) => {
+        const geometry = new THREE.SphereGeometry(.105, 18, 18)
+        const material = new THREE.MeshStandardMaterial({
+          color: '#9aa8bd',
+          emissive: '#4d8dff',
+          emissiveIntensity: .12,
+          roughness: .36,
+          metalness: .12,
+        })
+        const point = new THREE.Mesh(geometry, material)
+        point.position.set(node.position[0] * .58, node.position[1], node.position[2])
+        point.userData.category = node.category
+        point.userData.nodeIndex = index
+        system.add(point)
+        points.push(point)
+        geometries.push(geometry)
+        materials.push(material)
+
+        const labelCanvas = document.createElement('canvas')
+        labelCanvas.width = 384
+        labelCanvas.height = 96
+        const context = labelCanvas.getContext('2d')
+        context.font = '500 34px system-ui, sans-serif'
+        context.fillStyle = '#ffffff'
+        context.fillText(node.name, 4, 64)
+        const texture = new THREE.CanvasTexture(labelCanvas)
+        texture.colorSpace = THREE.SRGBColorSpace
+        const labelMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false })
+        const label = new THREE.Sprite(labelMaterial)
+        label.position.set(node.position[0] * .58, node.position[1] - .28, node.position[2])
+        label.scale.set(Math.max(.82, node.name.length * .09), .24, 1)
+        label.userData.category = node.category
+        system.add(label)
+        labelSprites.push(label)
+        materials.push(labelMaterial)
+        textures.push(texture)
+      })
+
+      const lineMaterial = new THREE.LineBasicMaterial({ color: '#4d8dff', transparent: true, opacity: .26 })
+      connections.forEach(([from, to]) => {
+        const geometry = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(nodes[from].position[0] * .58, nodes[from].position[1], nodes[from].position[2]),
+          new THREE.Vector3(nodes[to].position[0] * .58, nodes[to].position[1], nodes[to].position[2]),
+        ])
+        system.add(new THREE.Line(geometry, lineMaterial))
+        geometries.push(geometry)
+      })
+      materials.push(lineMaterial)
+
+      const raycaster = new THREE.Raycaster()
+      const pointer = new THREE.Vector2()
+      const targets = [...points, ...labelSprites]
+      const targetRotation = { x: 0, y: 0 }
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const resize = () => {
+        const width = host.clientWidth
+        const height = host.clientHeight
+        if (!width || !height) return
+        camera.aspect = width / height
+        camera.position.z = width < 600 ? 8.6 : 9
+        camera.updateProjectionMatrix()
+        system.scale.x = Math.min(1, camera.aspect / .85)
+        renderer.setSize(width, height, false)
+        renderer.render(scene, camera)
+      }
+
+      handlePointerMove = event => {
+        const bounds = renderer.domElement.getBoundingClientRect()
+        pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
+        pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
+        if (!reducedMotion) {
+          targetRotation.x = pointer.y * .13
+          targetRotation.y = pointer.x * .2
+        }
+        raycaster.setFromCamera(pointer, camera)
+        renderer.domElement.style.cursor = raycaster.intersectObjects(targets, false).length ? 'pointer' : 'grab'
+      }
+
+      handleClick = () => {
+        raycaster.setFromCamera(pointer, camera)
+        const [hit] = raycaster.intersectObjects(targets, false)
+        if (hit && Number.isInteger(hit.object.userData.category)) onSelectRef.current(hit.object.userData.category)
+      }
+
+      renderer.domElement.addEventListener('pointermove', handlePointerMove)
+      renderer.domElement.addEventListener('click', handleClick)
+      resizeObserver = new ResizeObserver(resize)
+      resizeObserver.observe(host)
+      resize()
+
+      const render = () => renderer.render(scene, camera)
+      sceneApiRef.current = { points, labelSprites, render }
+      sceneApiRef.current.points.forEach((point, index) => {
+        const selected = nodes[index].category === activeRef.current
+        point.material.color.set(selected ? '#4d8dff' : '#9aa8bd')
+        point.material.emissiveIntensity = selected ? .4 : .12
+        point.scale.setScalar(selected ? 1.22 : 1)
+        sceneApiRef.current.labelSprites[index].material.color.set(selected ? '#38d9ff' : '#9aa8bd')
+      })
+      render()
+      if (!reducedMotion) {
+        const animate = () => {
+          system.rotation.x += (targetRotation.x - system.rotation.x) * .035
+          system.rotation.y += (targetRotation.y - system.rotation.y) * .035
+          core.rotation.x += .0018
+          core.rotation.y += .0024
+          ring.rotation.z += .0008
+          renderer.render(scene, camera)
+          animationFrame = requestAnimationFrame(animate)
+        }
+        animationFrame = requestAnimationFrame(animate)
+      }
+    }).catch(handleError)
+
+    if (hostRef.current && 'IntersectionObserver' in window) {
+      visibilityObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        visibilityObserver.disconnect()
+        loadScene()
+      }, { rootMargin: '180px' })
+      visibilityObserver.observe(hostRef.current)
+    } else {
+      loadScene()
+    }
+
+    return () => {
+      disposed = true
+      cancelAnimationFrame(animationFrame)
+      visibilityObserver?.disconnect()
+      resizeObserver?.disconnect()
+      if (renderer) {
+        renderer.domElement.removeEventListener('pointermove', handlePointerMove)
+        renderer.domElement.removeEventListener('click', handleClick)
+        renderer.dispose()
+        renderer.domElement.remove()
+      }
+      geometries.forEach(geometry => geometry.dispose())
+      materials.forEach(material => material.dispose())
+      textures.forEach(texture => texture.dispose())
+      sceneApiRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    activeRef.current = active
+    const scene = sceneApiRef.current
+    if (!scene) return
+    scene.points.forEach((point, index) => {
+      const selected = nodes[index].category === active
+      point.material.color.set(selected ? '#4d8dff' : '#9aa8bd')
+      point.material.emissiveIntensity = selected ? .4 : .12
+      point.scale.setScalar(selected ? 1.22 : 1)
+      scene.labelSprites[index].material.color.set(selected ? '#38d9ff' : '#9aa8bd')
+    })
+    scene.render()
+  }, [active])
+
+  return (
+    <div className="tech-universe">
+      <div className="tech-canvas" ref={hostRef} aria-hidden="true" />
+      {error && <p className="tech-canvas-error" role="status">{error}</p>}
+      <p className="tech-canvas-caption"><span>FIG. 01</span> SELECT A NODE TO TRACE ITS SYSTEM</p>
+    </div>
+  )
+}
