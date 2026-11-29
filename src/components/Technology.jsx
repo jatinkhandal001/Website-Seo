@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { skills } from '../data'
+import { projects, skills } from '../data'
 import TechUniverse from './TechUniverse'
 import { Section } from './ui'
 
 export default function Technology() {
   const [active, setActive] = useState(0)
   const selected = skills[active]
+  const usedProjects = selected.used.map(id => projects.find(project => project.id === id)?.title).filter(Boolean)
 
   return (
     <Section id="stack" title="Technology" className="technology-section">
@@ -37,7 +38,7 @@ export default function Technology() {
             <div className="tech-nodes">
               {selected.tags.map(tag => <span key={tag}>{tag}</span>)}
             </div>
-            <p className="tech-used"><span>IN PRACTICE</span>{selected.used.length ? selected.used.join(' · ') : 'Everyday development'}</p>
+            <p className="tech-used"><span>IN PRACTICE</span>{usedProjects.length ? usedProjects.join(' · ') : 'Everyday development'}</p>
           </article>
         </div>
         <div className="tech-stage">

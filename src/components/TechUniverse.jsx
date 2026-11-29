@@ -40,6 +40,7 @@ export default function TechUniverse({ active, onSelect }) {
     let isVisible = false
     let isScrolling = false
     let scrollTimeout = 0
+    let scheduleSceneLoad = () => {}
     let startAnimation = () => {}
     let handlePointerMove
     let handleClick
@@ -63,48 +64,76 @@ export default function TechUniverse({ active, onSelect }) {
       window.clearTimeout(scrollTimeout)
       scrollTimeout = window.setTimeout(() => {
         isScrolling = false
+        scheduleSceneLoad()
         startAnimation()
       }, 160)
     }
     window.addEventListener('scroll', handleScroll, { passive: true })
 
-    const loadScene = () => import('three').then(THREE => {
+    const loadScene = () => import('three').then(({
+      Scene,
+      PerspectiveCamera,
+      WebGLRenderer,
+      SRGBColorSpace,
+      AmbientLight,
+      PointLight,
+      Group,
+      IcosahedronGeometry,
+      MeshBasicMaterial,
+      Mesh,
+      MeshStandardMaterial,
+      TorusGeometry,
+      SphereGeometry,
+      CanvasTexture,
+      SpriteMaterial,
+      Sprite,
+      LineBasicMaterial,
+      BufferGeometry,
+      Vector3,
+      Line,
+      Raycaster,
+      Vector2,
+    }) => {
       if (disposed || !hostRef.current) return
+      if (isScrolling || !isVisible) {
+        sceneStarted = false
+        return
+      }
 
       const host = hostRef.current
-      const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(34, 1, .1, 50)
+      const scene = new Scene()
+      const camera = new PerspectiveCamera(34, 1, .1, 50)
       camera.position.set(0, 0, 9)
 
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+      renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
-      renderer.outputColorSpace = THREE.SRGBColorSpace
+      renderer.outputColorSpace = SRGBColorSpace
       host.appendChild(renderer.domElement)
 
-      scene.add(new THREE.AmbientLight('#dceaff', 2.1))
-      const keyLight = new THREE.PointLight('#f5f7fc', 32)
+      scene.add(new AmbientLight('#dceaff', 2.1))
+      const keyLight = new PointLight('#f5f7fc', 32)
       keyLight.position.set(-3, 4, 6)
       scene.add(keyLight)
 
-      const system = new THREE.Group()
+      const system = new Group()
       scene.add(system)
-      const coreGeometry = new THREE.IcosahedronGeometry(.48, 1)
-      const coreMaterial = new THREE.MeshBasicMaterial({ color: '#4d8dff', wireframe: true, transparent: true, opacity: .8 })
-      const core = new THREE.Mesh(coreGeometry, coreMaterial)
+      const coreGeometry = new IcosahedronGeometry(.48, 1)
+      const coreMaterial = new MeshBasicMaterial({ color: '#4d8dff', wireframe: true, transparent: true, opacity: .8 })
+      const core = new Mesh(coreGeometry, coreMaterial)
       system.add(core)
       geometries.push(coreGeometry)
       materials.push(coreMaterial)
 
-      const innerGeometry = new THREE.IcosahedronGeometry(.16, 1)
-      const innerMaterial = new THREE.MeshStandardMaterial({ color: '#38d9ff', roughness: .35, metalness: .1 })
-      const innerCore = new THREE.Mesh(innerGeometry, innerMaterial)
+      const innerGeometry = new IcosahedronGeometry(.16, 1)
+      const innerMaterial = new MeshStandardMaterial({ color: '#38d9ff', roughness: .35, metalness: .1 })
+      const innerCore = new Mesh(innerGeometry, innerMaterial)
       system.add(innerCore)
       geometries.push(innerGeometry)
       materials.push(innerMaterial)
 
-      const ringGeometry = new THREE.TorusGeometry(1.03, .007, 6, 120)
-      const ringMaterial = new THREE.MeshBasicMaterial({ color: '#a78bfa', transparent: true, opacity: .34 })
-      const ring = new THREE.Mesh(ringGeometry, ringMaterial)
+      const ringGeometry = new TorusGeometry(1.03, .007, 6, 120)
+      const ringMaterial = new MeshBasicMaterial({ color: '#a78bfa', transparent: true, opacity: .34 })
+      const ring = new Mesh(ringGeometry, ringMaterial)
       ring.rotation.x = .55
       ring.rotation.y = -.25
       system.add(ring)
@@ -114,15 +143,15 @@ export default function TechUniverse({ active, onSelect }) {
       const points = []
       const labelSprites = []
       nodes.forEach((node, index) => {
-        const geometry = new THREE.SphereGeometry(.105, 18, 18)
-        const material = new THREE.MeshStandardMaterial({
+        const geometry = new SphereGeometry(.105, 18, 18)
+        const material = new MeshStandardMaterial({
           color: '#9aa8bd',
           emissive: '#4d8dff',
           emissiveIntensity: .12,
           roughness: .36,
           metalness: .12,
         })
-        const point = new THREE.Mesh(geometry, material)
+        const point = new Mesh(geometry, material)
         point.position.set(node.position[0] * .58, node.position[1], node.position[2])
         point.userData.category = node.category
         point.userData.nodeIndex = index
@@ -138,10 +167,10 @@ export default function TechUniverse({ active, onSelect }) {
         context.font = '500 34px system-ui, sans-serif'
         context.fillStyle = '#ffffff'
         context.fillText(node.name, 4, 64)
-        const texture = new THREE.CanvasTexture(labelCanvas)
-        texture.colorSpace = THREE.SRGBColorSpace
-        const labelMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false })
-        const label = new THREE.Sprite(labelMaterial)
+        const texture = new CanvasTexture(labelCanvas)
+        texture.colorSpace = SRGBColorSpace
+        const labelMaterial = new SpriteMaterial({ map: texture, transparent: true, depthWrite: false })
+        const label = new Sprite(labelMaterial)
         label.position.set(node.position[0] * .58, node.position[1] - .28, node.position[2])
         label.scale.set(Math.max(.82, node.name.length * .09), .24, 1)
         label.userData.category = node.category
@@ -151,19 +180,19 @@ export default function TechUniverse({ active, onSelect }) {
         textures.push(texture)
       })
 
-      const lineMaterial = new THREE.LineBasicMaterial({ color: '#4d8dff', transparent: true, opacity: .26 })
+      const lineMaterial = new LineBasicMaterial({ color: '#4d8dff', transparent: true, opacity: .26 })
       connections.forEach(([from, to]) => {
-        const geometry = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(nodes[from].position[0] * .58, nodes[from].position[1], nodes[from].position[2]),
-          new THREE.Vector3(nodes[to].position[0] * .58, nodes[to].position[1], nodes[to].position[2]),
+        const geometry = new BufferGeometry().setFromPoints([
+          new Vector3(nodes[from].position[0] * .58, nodes[from].position[1], nodes[from].position[2]),
+          new Vector3(nodes[to].position[0] * .58, nodes[to].position[1], nodes[to].position[2]),
         ])
-        system.add(new THREE.Line(geometry, lineMaterial))
+        system.add(new Line(geometry, lineMaterial))
         geometries.push(geometry)
       })
       materials.push(lineMaterial)
 
-      const raycaster = new THREE.Raycaster()
-      const pointer = new THREE.Vector2()
+      const raycaster = new Raycaster()
+      const pointer = new Vector2()
       const targets = [...points, ...labelSprites]
       const targetRotation = { x: 0, y: 0 }
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -231,13 +260,18 @@ export default function TechUniverse({ active, onSelect }) {
       }
     }).catch(handleError)
 
+    scheduleSceneLoad = () => {
+      if (disposed || isScrolling || !isVisible || sceneStarted) return
+      sceneStarted = true
+      loadScene()
+    }
+
     if (hostRef.current && 'IntersectionObserver' in window) {
       visibilityObserver = new IntersectionObserver(entries => {
         isVisible = entries.some(entry => entry.isIntersecting)
         if (isVisible) {
           if (!sceneStarted) {
-            sceneStarted = true
-            loadScene()
+            scheduleSceneLoad()
           } else {
             startAnimation()
           }
@@ -248,8 +282,7 @@ export default function TechUniverse({ active, onSelect }) {
       visibilityObserver.observe(hostRef.current)
     } else {
       isVisible = true
-      sceneStarted = true
-      loadScene()
+      scheduleSceneLoad()
     }
 
     return () => {

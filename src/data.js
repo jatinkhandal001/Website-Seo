@@ -3,7 +3,7 @@
 export const profile = {
   name: 'Jatin Khandal',
   handle: 'jatinkhandal001',
-  role: 'Full-stack developer',
+  role: 'Full Stack Developer',
   location: 'Jaipur, Rajasthan, India',
   availability: 'Open to internships',
   email: 'khandaljatin2187@gmail.com',
@@ -18,18 +18,34 @@ export const projects = [
   { id: 'truck', title: 'Truck Management System', status: 'dev', tags: ['React / Vite', 'FastAPI', 'MongoDB'],
     desc: 'A logistics dashboard for managing trucks, dispatch and load assignments, replacing spreadsheet-based tracking.',
     decision: 'Clean full-stack split: a React/Vite frontend talking to an async FastAPI + MongoDB backend.',
+    kind: 'Logistics dashboard',
+    problem: 'Truck, dispatch and load assignments were being tracked in spreadsheets.',
+    approach: 'A React dashboard handles the day-to-day interface, while FastAPI validates requests with Pydantic and MongoDB stores the dispatch records.',
+    features: ['Truck management', 'Dispatch tracking', 'Load assignment'],
     visual: { file: 'system_layers.txt', rows: [['Client', 'React · Vite · Tailwind'], ['API', 'FastAPI · Pydantic'], ['Database', 'MongoDB']] }, repo: null, demo: null },
   { id: 'invoice', title: 'ULTRA V4: Invoice Extractor', status: 'built', tags: ['Python', 'FastAPI', 'OCR'],
     desc: 'Parser for Indian GST invoices that maps varied field names into structured, validated data.',
     decision: 'Alias-driven field mapping with deterministic rules instead of LLM calls.',
+    kind: 'Document extraction pipeline',
+    problem: 'Indian GST invoices name the same fields in different ways, so the parser cannot rely on one fixed label per field.',
+    approach: 'The invoice is read, field names are matched against an alias table, and a Python mapper normalises them into one validated structure.',
+    features: ['Reads PDF invoices', 'Matches field-name aliases', 'Outputs validated JSON'],
     visual: { file: 'extraction_pipeline.txt', rows: [['1. Read invoice', 'PDF'], ['2. Match aliases', 'invoice_aliases.py'], ['3. Map fields', 'invoice_mapper.py'], ['4. Output', 'JSON']] }, repo: null, demo: null },
   { id: 'mailchimp', title: 'Mailchimp Integration Platform', status: 'dev', tags: ['React', 'FastAPI', 'OAuth 2.0'],
     desc: 'Campaign and audience management on top of the Mailchimp API, with a Python backend and React frontend.',
     decision: 'OAuth 2.0 authorisation handled on the server, so credentials never reach the browser.',
+    kind: 'Third-party API integration',
+    problem: 'Managing campaigns and audiences from a custom interface needs authorised Mailchimp access without exposing secrets to the client.',
+    approach: 'FastAPI owns the OAuth code exchange and the calls to Mailchimp. The React client only talks to this backend.',
+    features: ['OAuth 2.0 connection', 'Campaign management', 'Audience management'],
     visual: { file: 'oauth_flow.txt', rows: [['1. Authorise', 'OAuth 2.0'], ['2. Exchange code', 'FastAPI'], ['3. Campaign calls', 'Mailchimp API']] }, repo: null, demo: null },
   { id: 'id-card', title: 'Employee ID Card Generator & Verification', status: 'built', tags: ['React', 'FastAPI', 'QR', 'Pillow'],
     desc: 'Batch generation of print-ready ID cards with embedded QR codes for verification.',
     decision: 'Server-side rendering with signed QR payloads so cards can be verified for tampering.',
+    kind: 'Identity and verification tool',
+    problem: 'Employee ID cards need to be produced in batches, ready to print, and checkable after they are issued.',
+    approach: 'Cards are rendered on the server with Pillow. Each QR code carries an HMAC-signed payload, so an edited payload no longer matches its signature.',
+    features: ['Batch card generation', 'Print-ready output', 'QR-based verification'],
     visual: { file: 'badge_signer.py', lang: 'python', code: `# Sign the QR payload\ndef sign_credential(emp_id, role):\n    payload = f"{emp_id}:{role}"\n    sig = hmac.new(\n        SECRET_KEY,\n        payload.encode(),\n        hashlib.sha256\n    ).hexdigest()[:16]\n    return qrcode.make(f"{payload}:{sig}")` }, repo: null, demo: null },
 ]
 
@@ -63,26 +79,39 @@ export const architectureFlows = [
       { type: 'INPUT', name: 'PDF invoice', detail: 'Source document' },
       { type: 'EXTRACT', name: 'OCR + aliases', detail: 'Field matching' },
       { type: 'MAP', name: 'Python mapper', detail: 'Normalized fields' },
-      { type: 'OUTPUT', name: 'Validated JSON', detail: 'Structured data' },
+      { type: 'CHECK', name: 'Validation', detail: 'Field checks' },
+      { type: 'OUTPUT', name: 'Structured JSON', detail: 'Validated data' },
+    ],
+  },
+  {
+    id: 'id-card',
+    label: 'ID card signing',
+    description: 'Cards are signed and rendered on the server, so the signing key never reaches the browser.',
+    nodes: [
+      { type: 'CLIENT', name: 'React', detail: 'Batch input' },
+      { type: 'API', name: 'FastAPI', detail: 'Generation request' },
+      { type: 'SIGN', name: 'HMAC-SHA256', detail: 'Signed QR payload' },
+      { type: 'RENDER', name: 'Pillow', detail: 'Print-ready card' },
     ],
   },
 ]
 
 export const notes = [
-  { n: '001', title: 'Debugging React-to-FastAPI connectivity under strict CORS policies', sum: 'OPTIONS preflight, cookies across localhost ports, and proxy mismatches.' },
-  { n: '002', title: 'Designing reliable invoice extraction without LLM overhead', sum: 'Deterministic regex and alias mapping versus model calls for GST invoices.' },
-  { n: '003', title: 'Validating messy financial data with Pydantic V2', sum: 'Schema reconciliation for user-uploaded CSV and JSON with malformed currency values.' },
+  { n: '001', topic: 'React + FastAPI', title: 'Debugging React-to-FastAPI connectivity under strict CORS policies', sum: 'OPTIONS preflight, cookies across localhost ports, and proxy mismatches.' },
+  { n: '002', topic: 'OCR pipelines', project: 'invoice', title: 'Designing reliable invoice extraction without LLM overhead', sum: 'Deterministic regex and alias mapping versus model calls for GST invoices.' },
+  { n: '003', topic: 'Data validation', title: 'Validating messy financial data with Pydantic V2', sum: 'Schema reconciliation for user-uploaded CSV and JSON with malformed currency values.' },
 ]
 
 export const learning = ['FastAPI (advanced patterns)', 'React and JavaScript depth', 'Data structures & algorithms (LeetCode 75)', 'System design basics']
 
+// `used` lists project ids from above.
 export const skills = [
-  { n: '01', cat: 'Frontend engineering', icon: 'web', title: 'Interfaces & State', desc: 'Component-based UIs, state handling and responsive layouts.', tags: ['React 18', 'Vite', 'Tailwind CSS', 'JavaScript', 'TypeScript'], used: ['Truck Mgmt', 'ID Generator'] },
-  { n: '02', cat: 'Backend & APIs', icon: 'dns', title: 'Endpoints & Services', desc: 'Async Python services, schema validation and REST design.', tags: ['Python', 'FastAPI', 'Pydantic', 'PHP'], used: ['ULTRA V4', 'Truck Mgmt'] },
-  { n: '03', cat: 'Data modeling', icon: 'database', title: 'Storage Engines', desc: 'Document and relational data modeling and queries.', tags: ['MongoDB', 'MySQL'], used: ['Truck Mgmt'] },
-  { n: '04', cat: 'AI / ML / Vision', icon: 'neurology', title: 'Document Intelligence', desc: 'OCR, field extraction and normalisation, plus ML foundations.', tags: ['OCR', 'Machine Learning', 'Data Analytics'], used: ['ULTRA V4'] },
-  { n: '05', cat: 'Auth & cloud', icon: 'key', title: 'Security & Webhooks', desc: 'Authorisation flows, token handling and deployment.', tags: ['OAuth 2.0', 'JWT', 'Webhooks', 'Netlify'], used: ['Mailchimp'] },
-  { n: '06', cat: 'Tooling & quality', icon: 'terminal', title: 'Testing & Runtimes', desc: 'Version control, API testing and local environments.', tags: ['Git', 'Postman', 'Linux'], used: [] },
+  { n: '01', cat: 'Frontend', title: 'Interfaces and state', desc: 'Component-based interfaces, state handling and responsive layouts.', tags: ['React.js', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'Vite'], used: ['truck', 'mailchimp', 'id-card'] },
+  { n: '02', cat: 'Backend', title: 'Services and endpoints', desc: 'Python services with schema validation and clear request handling.', tags: ['Python', 'FastAPI', 'Pydantic', 'PHP'], used: ['truck', 'invoice', 'mailchimp', 'id-card'] },
+  { n: '03', cat: 'Databases', title: 'Data modelling', desc: 'Document and relational data modelling and queries.', tags: ['MongoDB', 'MySQL'], used: ['truck'] },
+  { n: '04', cat: 'AI / Machine Learning', title: 'Documents and vision', desc: 'OCR, field extraction, computer vision and classical machine learning.', tags: ['OCR', 'Computer Vision', 'OpenCV', 'Scikit-learn', 'NumPy'], used: ['invoice'] },
+  { n: '05', cat: 'APIs and Integrations', title: 'Connecting systems', desc: 'REST design, authorisation flows and third-party services.', tags: ['REST APIs', 'OAuth 2.0', 'JWT', 'Webhooks', 'Payment integrations'], used: ['mailchimp'] },
+  { n: '06', cat: 'Development Tools', title: 'Everyday workflow', desc: 'Version control, API testing, local environments and deployment.', tags: ['Git', 'Postman', 'Linux', 'Netlify'], used: [] },
 ]
 
 export const education = { school: 'Poornima University, Jaipur', degree: 'B.Tech in Artificial Intelligence & Data Science', years: '2023 — 2027' }

@@ -39,10 +39,10 @@ export default function App() {
     let disposed = false
     let cleanup = () => {}
 
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('./motion')])
-      .then(([{ gsap }, { ScrollTrigger }, { installPortfolioMotion }]) => {
+    Promise.all([import('gsap'), import('./motion')])
+      .then(([{ gsap }, { installPortfolioMotion }]) => {
         if (disposed) return
-        cleanup = installPortfolioMotion(gsap, ScrollTrigger)
+        cleanup = installPortfolioMotion(gsap)
       })
       .catch(error => {
         console.error('Unable to initialize the portfolio motion system.', error)

@@ -22,10 +22,10 @@ const realEmail = !profile.email.includes('example.com')
 const person = {
   '@type': 'Person', '@id': `${url}/#person`, name: profile.name, alternateName: profile.handle, url,
   jobTitle: 'Full Stack Developer',
-  description: `${profile.name} is a full stack developer based in ${profile.location}, building software with Python, React, FastAPI and MongoDB, with a focus on AI and machine learning.`,
+  description: `${profile.name} is a full stack and website developer in Jaipur, Rajasthan, building modern web apps with Python, React and FastAPI, with a focus on AI and machine learning.`,
   address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressRegion: 'Rajasthan', addressCountry: 'IN' },
   affiliation: { '@type': 'CollegeOrUniversity', name: education.school.split(',')[0] },
-  knowsAbout: [...stack, 'Full-stack development', 'Software engineering', 'REST APIs', 'Artificial intelligence', 'Machine learning'],
+  knowsAbout: [...stack, 'Full-stack development', 'Website development', 'Web application development', 'Software engineering', 'REST APIs', 'Artificial intelligence', 'Machine learning'],
   sameAs: [profile.github, profile.linkedin].filter(Boolean),
   ...(realEmail && { email: profile.email }),
 }
@@ -44,7 +44,7 @@ const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: profile.name, alternateName: `${profile.name} Portfolio`, inLanguage: 'en-IN', publisher: { '@id': person['@id'] } },
-    { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, name: `${profile.name} | Full Stack Developer Portfolio`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
+    { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, name: `${profile.name} | Full Stack & Website Developer in Jaipur`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
     { '@type': 'ItemList', '@id': `${url}/#selected-projects`, name: 'Selected software projects', itemListElement: projectNodes.map((project, index) => ({ '@type': 'ListItem', position: index + 1, item: { '@id': project['@id'] } })) },
     ...projectNodes,
     person,
@@ -65,8 +65,8 @@ const canonicalCount = (builtHtml.match(/<link rel="canonical"/g) || []).length
 assert.equal(titleCount, 1, 'Expected exactly one page title.')
 assert.equal(descriptionCount, 1, 'Expected exactly one meta description.')
 assert.equal(canonicalCount, 1, 'Expected exactly one canonical URL.')
-assert.ok(builtHtml.includes('<title>Jatin Khandal | Full Stack Developer Portfolio</title>'), 'Homepage title does not target the name and role.')
-assert.ok(/<meta name="description" content="[^"]*Jatin Khandal is a full stack developer/i.test(builtHtml), 'Meta description does not naturally include the name and role.')
+assert.ok(builtHtml.includes('<title>Jatin Khandal | Full Stack &amp; Website Developer in Jaipur</title>'), 'Homepage title does not target the name, role, and location.')
+assert.ok(/<meta name="description" content="[^"]*Jatin Khandal is a full stack and website developer in Jaipur/i.test(builtHtml), 'Meta description does not naturally include the name, role, and location.')
 assert.ok(builtHtml.includes(`<link rel="canonical" href="${url}/"`), 'Canonical URL does not match the production origin.')
 assert.ok(builtHtml.includes(`<meta property="og:url" content="${url}/"`), 'Open Graph URL does not match the canonical URL.')
 assert.ok(!builtHtml.includes('__SITE_URL__') && !builtHtml.includes('<!--app-->') && !builtHtml.includes('<!--jsonld-->'), 'Unreplaced prerender placeholders remain in the output.')

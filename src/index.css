@@ -1,5 +1,7 @@
 :root {
   color-scheme: light;
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --bg: #f6f8fd;
   --paper: #ffffff;
   --paper-alt: #edf1fa;
@@ -15,11 +17,15 @@
   --ok: #087b68;
   --warn: #9b5b13;
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
   --mono: "DM Mono", Consolas, monospace;
   --rail-width: 94px;
   --shadow: 0 24px 70px rgba(28, 54, 91, .12);
 }
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.magnetic-wrap { display: inline-flex; align-items: center; will-change: transform; }
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #14233a;

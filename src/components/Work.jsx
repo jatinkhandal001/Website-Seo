@@ -1,11 +1,42 @@
+import { useRef } from 'react'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { projects, status } from '../data'
 import ProjectVisual from './ProjectVisual'
+import MagneticControl from './MagneticControl'
 
 function ProjectData({ project }) {
+  const flipRef = useRef(null)
+
+  const captureLayout = event => {
+    const panel = event.currentTarget.closest('.project-panel')
+    import('gsap').then(({ gsap }) => {
+      import('gsap/Flip').then(({ Flip }) => {
+        gsap.registerPlugin(Flip)
+        flipRef.current = { gsap, Flip, state: Flip.getState(panel) }
+      })
+    })
+  }
+
+  const handleToggle = () => {
+    const flip = flipRef.current
+    if (!flip) return
+    flipRef.current = null
+    requestAnimationFrame(() => {
+      flip.Flip.from(flip.state, {
+        duration: 0.65,
+        ease: 'expo.inOut',
+        nested: true,
+        onComplete: () => import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+          flip.gsap.registerPlugin(ScrollTrigger)
+          ScrollTrigger.refresh()
+        }),
+      })
+    })
+  }
+
   return (
-    <details className="project-data">
-      <summary>Inspect the data flow</summary>
+    <details className="project-data" onToggle={handleToggle}>
+      <summary onClick={captureLayout}>Inspect the data flow</summary>
       <div className="project-data-content">
         <p className="project-data-file">{project.visual.file}</p>
         {project.visual.code
@@ -44,8 +75,8 @@ export default function Work() {
                 <p className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</p>
                 <div className="project-actions">
                   <ProjectData project={project} />
-                  {project.repo && <a href={project.repo} target="_blank" rel="noopener noreferrer">Source code <ArrowUpRight size={14} aria-hidden="true" /></a>}
-                  {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                  {project.repo && <MagneticControl><a href={project.repo} target="_blank" rel="noopener noreferrer">Source code <ArrowUpRight size={14} aria-hidden="true" /></a></MagneticControl>}
+                  {project.demo && <MagneticControl><a href={project.demo} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={14} aria-hidden="true" /></a></MagneticControl>}
                 </div>
               </div>
               <ProjectVisual id={project.id} />

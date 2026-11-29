@@ -88,7 +88,7 @@ export default function Hero() {
         </div>
       </div>
       <div className="hero-bottomline">
-        <p>I build useful software for real-world problems — from document workflows to connected logistics systems.</p>
+        <p>Jaipur-based full stack and website developer building useful software for real-world problems — from document workflows to connected logistics systems.</p>
         <div className="hero-actions">
           <a className="hero-primary magnetic-button" href="#work">Explore selected work <ArrowDownRight size={17} aria-hidden="true" /></a>
           <a className="hero-secondary magnetic-button" href={profile.resume} target="_blank" rel="noopener noreferrer">Resume <ArrowUpRight size={15} aria-hidden="true" /></a>

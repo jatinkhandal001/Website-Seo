@@ -1,5 +1,4 @@
-export function installPortfolioMotion(gsap, ScrollTrigger) {
-  gsap.registerPlugin(ScrollTrigger)
+export function installPortfolioMotion(gsap) {
   const media = gsap.matchMedia()
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -29,62 +28,7 @@ export function installPortfolioMotion(gsap, ScrollTrigger) {
           .fromTo(hero.querySelectorAll('.hero-bottomline > *'), { autoAlpha: 0, y: 16 }, {
             autoAlpha: 1, y: 0, duration: .65, stagger: .1, clearProps: 'transform,opacity,visibility',
           }, .8)
-
-        if (!isMobile) {
-          gsap.to(hero.querySelector('.hero-system-drawing'), {
-            y: -18,
-            ease: 'none',
-            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-          })
-        }
       }
-
-      document.querySelectorAll('.sec').forEach(section => {
-        const heading = section.querySelector('h2')
-        if (heading) {
-          gsap.fromTo(heading, { x: isMobile ? -8 : -22 }, {
-            x: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: section, start: 'top 88%', end: 'top 48%', scrub: true },
-          })
-        }
-
-        const body = section.querySelector('.sec-body')
-        const targets = body ? Array.from(body.children) : []
-        if (!targets.length) return
-
-        gsap.fromTo(targets, { autoAlpha: 0, y: isMobile ? 12 : 22 }, {
-          autoAlpha: 1,
-          y: 0,
-          duration: isMobile ? .55 : .72,
-          stagger: isMobile ? .06 : .11,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity,visibility',
-          scrollTrigger: { trigger: section, start: 'top 82%', once: true },
-        })
-      })
-
-      const staggerGroups = [
-        ['.philosophy-grid article', '.about-section'],
-        ['.tech-categories button', '.technology-section'],
-        ['.timeline-item', '.journey-section'],
-        ['.notes li', '.notes-section'],
-      ]
-
-      staggerGroups.forEach(([selector, triggerSelector]) => {
-        const trigger = document.querySelector(triggerSelector)
-        const targets = gsap.utils.toArray(selector)
-        if (!trigger || !targets.length) return
-        gsap.fromTo(targets, { autoAlpha: 0, y: isMobile ? 10 : 16 }, {
-          autoAlpha: 1,
-          y: 0,
-          duration: isMobile ? .45 : .58,
-          stagger: isMobile ? .035 : .065,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity,visibility',
-          scrollTrigger: { trigger, start: 'top 75%', once: true },
-        })
-      })
     }, document.querySelector('.site-content') || document.body)
 
     return () => context.revert()
