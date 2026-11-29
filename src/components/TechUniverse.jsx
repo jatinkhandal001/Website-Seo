@@ -48,6 +48,31 @@ export default function TechUniverse({ active, onSelect }) {
     const materials = []
     const textures = []
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const hardwareConcurrency = navigator.hardwareConcurrency
+    const deviceMemory = navigator.deviceMemory
+    if (reducedMotion || hardwareConcurrency < 4 || (deviceMemory && deviceMemory < 4)) {
+      const statusFrame = requestAnimationFrame(() => {
+        setError('The 3D scene is disabled on this device or with reduced motion. Use the technology controls instead.')
+      })
+      return () => {
+        disposed = true
+        cancelAnimationFrame(statusFrame)
+      }
+    }
+
+    const canUseWebGL = () => {
+      try {
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('webgl2') || canvas.getContext('webgl')
+        if (!context) return false
+        context.getExtension('WEBGL_lose_context')?.loseContext()
+        return true
+      } catch {
+        return false
+      }
+    }
+
     const handleError = error => {
       if (disposed) return
       console.error('Unable to initialize the technology visualization.', error)
@@ -57,6 +82,16 @@ export default function TechUniverse({ active, onSelect }) {
     const stopAnimation = () => {
       cancelAnimationFrame(animationFrame)
       animationFrame = 0
+    }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stopAnimation()
+        return
+      }
+      if (isVisible && !isScrolling) {
+        scheduleSceneLoad()
+        startAnimation()
+      }
     }
     const handleScroll = () => {
       isScrolling = true
@@ -69,6 +104,7 @@ export default function TechUniverse({ active, onSelect }) {
       }, 160)
     }
     window.addEventListener('scroll', handleScroll, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     const loadScene = () => import('three').then(({
       Scene,
@@ -95,7 +131,7 @@ export default function TechUniverse({ active, onSelect }) {
       Vector2,
     }) => {
       if (disposed || !hostRef.current) return
-      if (isScrolling || !isVisible) {
+      if (isScrolling || !isVisible || document.visibilityState === 'hidden') {
         sceneStarted = false
         return
       }
@@ -195,7 +231,6 @@ export default function TechUniverse({ active, onSelect }) {
       const pointer = new Vector2()
       const targets = [...points, ...labelSprites]
       const targetRotation = { x: 0, y: 0 }
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const resize = () => {
         const width = host.clientWidth
         const height = host.clientHeight
@@ -244,6 +279,10 @@ export default function TechUniverse({ active, onSelect }) {
       render()
       if (!reducedMotion) {
         const animate = () => {
+            if (disposed || document.visibilityState === 'hidden' || isScrolling || !isVisible) {
+              animationFrame = 0
+              return
+            }
           system.rotation.x += (targetRotation.x - system.rotation.x) * .035
           system.rotation.y += (targetRotation.y - system.rotation.y) * .035
           core.rotation.x += .0018
@@ -261,7 +300,12 @@ export default function TechUniverse({ active, onSelect }) {
     }).catch(handleError)
 
     scheduleSceneLoad = () => {
-      if (disposed || isScrolling || !isVisible || sceneStarted) return
+      if (disposed || isScrolling || !isVisible || document.visibilityState === 'hidden' || sceneStarted) return
+      if (!canUseWebGL()) {
+        sceneStarted = true
+        setError('WebGL is unavailable. Use the technology controls instead.')
+        return
+      }
       sceneStarted = true
       loadScene()
     }
@@ -290,6 +334,7 @@ export default function TechUniverse({ active, onSelect }) {
       stopAnimation()
       window.clearTimeout(scrollTimeout)
       window.removeEventListener('scroll', handleScroll)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
       visibilityObserver?.disconnect()
       resizeObserver?.disconnect()
       if (renderer) {

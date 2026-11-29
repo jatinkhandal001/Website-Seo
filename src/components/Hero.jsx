@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { profile } from '../data'
 
@@ -90,7 +91,7 @@ export default function Hero() {
       <div className="hero-bottomline">
         <p>Jaipur-based full stack and website developer building useful software for real-world problems — from document workflows to connected logistics systems.</p>
         <div className="hero-actions">
-          <a className="hero-primary magnetic-button" href="#work">Explore selected work <ArrowDownRight size={17} aria-hidden="true" /></a>
+          <Link className="hero-primary magnetic-button" to="/#work">Explore selected work <ArrowDownRight size={17} aria-hidden="true" /></Link>
           <a className="hero-secondary magnetic-button" href={profile.resume} target="_blank" rel="noopener noreferrer">Resume <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
         <span className="hero-scroll-note">SCROLL TO EXPLORE <i /></span>

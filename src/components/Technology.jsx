@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { projects, skills } from '../data'
-import TechUniverse from './TechUniverse'
+import TechScene from './three/TechScene'
 import { Section } from './ui'
 
 export default function Technology() {
@@ -42,7 +42,7 @@ export default function Technology() {
           </article>
         </div>
         <div className="tech-stage">
-          <TechUniverse active={active} onSelect={setActive} />
+          <TechScene active={active} onSelect={setActive} />
         </div>
       </div>
     </Section>

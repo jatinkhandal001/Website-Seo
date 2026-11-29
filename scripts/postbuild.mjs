@@ -2,8 +2,10 @@
 // injects JSON-LD structured data, and writes sitemap.xml + robots.txt for the final site URL.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import path from 'node:path'
 import { render } from '../.ssr/entry-server.js'
 import { profile, stack, education, projects } from '../src/data.js'
+import { getPageMetadata } from '../src/seo.js'
 import { site } from '../src/site.js'
 
 const configuredUrl = process.env.SITE_URL || process.env.URL || site.url
@@ -31,10 +33,10 @@ const person = {
 }
 const projectNodes = projects.map(project => ({
   '@type': 'CreativeWork',
-  '@id': `${url}/#project-${project.id}`,
+  '@id': `${url}/projects/${project.id}/#project`,
   name: project.title,
   description: project.desc,
-  url: `${url}/#project-${project.id}`,
+  url: `${url}/projects/${project.id}/`,
   creator: { '@id': person['@id'] },
   isPartOf: { '@id': `${url}/#website` },
   inLanguage: 'en-IN',
@@ -50,12 +52,123 @@ const graph = {
     person,
   ],
 }
-let html = fs.readFileSync('dist/index.html', 'utf8')
-html = html.replaceAll('__SITE_URL__', url)
-  .replace('<!--app-->', render())
+
+function projectGraph(project) {
+  const projectNode = projectNodes.find(node => node['@id'] === `${url}/projects/${project.id}/#project`)
+  const projectUrl = `${url}/projects/${project.id}/`
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': projectUrl,
+        url: projectUrl,
+        name: `${project.title} | ${profile.name}`,
+        description: project.desc,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': `${url}/#website` },
+        mainEntity: { '@id': projectNode['@id'] },
+      },
+      projectNode,
+      person,
+    ],
+  }
+}
+
+function escapeAttribute(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+}
+
+function escapeXml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
+
+function replaceMeta(html, attribute, name, content) {
+  const pattern = new RegExp(`(<meta\\s+${attribute}="${name}"\\s+content=")[^"]*("\\s*\\/?>)`)
+  assert.match(html, pattern, `Missing ${attribute} metadata: ${name}`)
+  return html.replace(pattern, (_match, prefix, suffix) => `${prefix}${escapeAttribute(content)}${suffix}`)
+}
+
+function applyMetadata(html, metadata) {
+  const titlePattern = /<title>[\s\S]*?<\/title>/
+  const canonicalPattern = /(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/
+  assert.match(html, titlePattern, 'Missing page title element.')
+  assert.match(html, canonicalPattern, 'Missing canonical link element.')
+  html = html.replace(titlePattern, `<title>${escapeAttribute(metadata.title)}</title>`)
+  html = html.replace(canonicalPattern, (_match, prefix, suffix) => `${prefix}${escapeAttribute(metadata.canonical)}${suffix}`)
+  html = replaceMeta(html, 'name', 'description', metadata.description)
+  html = replaceMeta(html, 'name', 'robots', metadata.robots)
+  html = replaceMeta(html, 'property', 'og:type', metadata.type)
+  html = replaceMeta(html, 'property', 'og:title', metadata.title)
+  html = replaceMeta(html, 'property', 'og:description', metadata.description)
+  html = replaceMeta(html, 'property', 'og:url', metadata.canonical)
+  html = replaceMeta(html, 'property', 'og:image', metadata.image)
+  html = replaceMeta(html, 'property', 'og:image:type', metadata.imageType)
+  html = replaceMeta(html, 'property', 'og:image:alt', metadata.imageAlt)
+  html = replaceMeta(html, 'name', 'twitter:title', metadata.title)
+  html = replaceMeta(html, 'name', 'twitter:description', metadata.description)
+  return replaceMeta(html, 'name', 'twitter:image', metadata.image)
+}
+
+function wrapTitle(title, limit = 24) {
+  const lines = []
+  let line = ''
+  for (const word of title.split(/\s+/)) {
+    const candidate = line ? `${line} ${word}` : word
+    if (candidate.length > limit && line) {
+      lines.push(line)
+      line = word
+    } else {
+      line = candidate
+    }
+  }
+  if (line) lines.push(line)
+  return lines.slice(0, 3)
+}
+
+function projectOgSvg(project) {
+  const lines = wrapTitle(project.title)
+  const title = lines.map((line, index) => (
+    `<text x="88" y="${300 + index * 88}" fill="#f3f6ff" font-family="Arial, sans-serif" font-size="68" font-weight="700">${escapeXml(line)}</text>`
+  )).join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#13213a"/><stop offset="1" stop-color="#253c5e"/></linearGradient><linearGradient id="accent"><stop stop-color="#91aaff"/><stop offset="1" stop-color="#55d5df"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#wash)"/><circle cx="1030" cy="90" r="290" fill="#7455d9" opacity=".18"/><rect x="0" width="14" height="630" fill="url(#accent)"/>
+  <text x="88" y="106" fill="#55d5df" font-family="Arial, sans-serif" font-size="22" letter-spacing="5">${escapeXml(project.kind.toUpperCase())}</text>
+  ${title}
+  <text x="88" y="548" fill="#afbdd2" font-family="Arial, sans-serif" font-size="24" letter-spacing="3">JATIN KHANDAL  /  SELECTED WORK</text>
+  <rect x="88" y="578" width="1000" height="2" fill="#91aaff" opacity=".48"/>
+</svg>`
+}
+
+const shell = fs.readFileSync('dist/index.html', 'utf8').replaceAll('__SITE_URL__', url)
+const homeHtml = applyMetadata(shell, getPageMetadata('/', url))
+  .replace('content="__PRERENDERED_PATH__"', 'content="/"')
+  .replace('<!--app-->', await render('/'))
   .replace('<!--jsonld-->', `<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`)
-fs.writeFileSync('dist/index.html', html)
-fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url></urlset>\n`)
+fs.writeFileSync('dist/index.html', homeHtml)
+
+for (const project of projects) {
+  const pathname = `/projects/${project.id}/`
+  const metadata = getPageMetadata(pathname, url)
+  const markup = await render(pathname)
+  const projectHtml = applyMetadata(shell, metadata)
+    .replace('content="__PRERENDERED_PATH__"', `content="${pathname}"`)
+    .replace('<!--app-->', markup)
+    .replace('<!--jsonld-->', `<script type="application/ld+json">${JSON.stringify(projectGraph(project)).replace(/</g, '\\u003c')}</script>`)
+  const outputDirectory = path.join('dist', 'projects', project.id)
+  fs.mkdirSync(outputDirectory, { recursive: true })
+  fs.writeFileSync(path.join(outputDirectory, 'index.html'), projectHtml)
+
+  const ogDirectory = path.join('dist', 'og')
+  fs.mkdirSync(ogDirectory, { recursive: true })
+  fs.writeFileSync(path.join(ogDirectory, `project-${project.id}.svg`), projectOgSvg(project))
+}
+
+const sitemapEntries = [`${url}/`, ...projects.map(project => `${url}/projects/${project.id}/`)]
+  .map(location => `<url><loc>${location}</loc></url>`)
+  .join('')
+fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapEntries}</urlset>\n`)
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`)
 
 const builtHtml = fs.readFileSync('dist/index.html', 'utf8')
@@ -90,9 +203,13 @@ assert.ok(emittedGraph['@graph'].some(item => item['@type'] === 'ProfilePage'), 
 const emittedProjects = emittedGraph['@graph'].filter(item => item['@type'] === 'CreativeWork')
 assert.equal(emittedProjects.length, projects.length, 'CreativeWork schema does not match the visible project count.')
 for (const project of projects) {
-  const projectNode = emittedProjects.find(item => item['@id'] === `${url}/#project-${project.id}`)
+  const projectNode = emittedProjects.find(item => item['@id'] === `${url}/projects/${project.id}/#project`)
   assert.ok(projectNode, `CreativeWork schema is missing for project: ${project.id}`)
-  assert.ok(elementIds.has(`project-${project.id}`), `Project schema has no matching visible section: ${project.id}`)
+  const projectHtml = fs.readFileSync(path.join('dist', 'projects', project.id, 'index.html'), 'utf8')
+  assert.ok(projectHtml.includes(`<title>${escapeAttribute(`${project.title} | ${profile.name} — Full Stack Developer`)}</title>`), `Project page title is missing: ${project.id}`)
+  assert.ok(projectHtml.includes(`<link rel="canonical" href="${url}/projects/${project.id}/"`), `Project canonical URL is missing: ${project.id}`)
+  assert.ok(projectHtml.includes(`https://schema.org`), `Project structured data is missing: ${project.id}`)
+  assert.ok(fs.existsSync(path.join('dist', 'og', `project-${project.id}.svg`)), `Project OG image is missing: ${project.id}`)
 }
 const projectList = emittedGraph['@graph'].find(item => item['@type'] === 'ItemList')
 assert.equal(projectList?.itemListElement.length, projects.length, 'Selected-projects ItemList does not match the project count.')
@@ -102,6 +219,9 @@ assert.deepEqual(emittedPerson.sameAs, [profile.github, profile.linkedin].filter
 const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8')
 assert.ok(sitemap.includes(`<loc>${url}/</loc>`), 'Sitemap does not include the canonical homepage.')
 assert.ok(sitemap.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'), 'Sitemap namespace is missing.')
+for (const project of projects) {
+  assert.ok(sitemap.includes(`<loc>${url}/projects/${project.id}/</loc>`), `Sitemap is missing the project route: ${project.id}`)
+}
 const robots = fs.readFileSync('dist/robots.txt', 'utf8')
 assert.ok(robots.includes(`Sitemap: ${url}/sitemap.xml`), 'robots.txt does not point to the generated sitemap.')
 assert.ok(robots.includes('User-agent: *') && robots.includes('Allow: /'), 'robots.txt does not allow public crawling.')

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { education, experience } from '../data'
 import { Section } from './ui'
 
@@ -33,7 +34,7 @@ export default function Journey() {
             <p className="timeline-period">{education.years} · Jaipur, India</p>
             <h3>{education.degree}</h3>
             <p className="timeline-company">{education.school}</p>
-            <a className="timeline-link" href="#about">Certifications &amp; learning <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <Link className="timeline-link" to="/#about">Certifications &amp; learning <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </li>
       </ol>
