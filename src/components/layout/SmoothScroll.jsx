@@ -30,7 +30,7 @@ export default function SmoothScroll({ children }) {
   }, [])
 
   return (
-    <ReactLenis root options={{ autoRaf: false, lerp: 0.085 }}>
+    <ReactLenis ref={lenisRef} root options={{ autoRaf: false, lerp: 0.085 }}>
       {children}
     </ReactLenis>
   )

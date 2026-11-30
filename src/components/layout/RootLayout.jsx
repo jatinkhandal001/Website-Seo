@@ -55,6 +55,31 @@ export default function RootLayout() {
   const [SmoothScroll, setSmoothScroll] = useState(null)
 
   useEffect(() => {
+    const progress = document.querySelector('.scroll-progress span')
+    if (!progress) return
+    let frame = 0
+
+    const updateProgress = () => {
+      frame = 0
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const value = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
+      progress.style.transform = `scaleX(${value})`
+    }
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateProgress)
+    }
+
+    updateProgress()
+    window.addEventListener('scroll', requestUpdate, { passive: true })
+    window.addEventListener('resize', requestUpdate)
+    return () => {
+      window.removeEventListener('scroll', requestUpdate)
+      window.removeEventListener('resize', requestUpdate)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [location.pathname])
+
+  useEffect(() => {
     const motionPreference = window.matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
     const memory = navigator.deviceMemory
     if (!motionPreference.matches || navigator.hardwareConcurrency < 4 || (memory && memory < 4)) return

@@ -30,7 +30,7 @@ export default function Contact() {
   }
   return (
     <Section id="contact" title="Contact" className="contact-section">
-      <p className="big">I'm looking for internships and small projects. If you have a problem that needs a developer, write to me.</p>
+      <p className="big">Have an internship, project, or engineering problem worth solving? Start a conversation.</p>
       <div className="cols">
         <address>
           <p><a href={`mailto:${profile.email}`}>{profile.email}</a></p>

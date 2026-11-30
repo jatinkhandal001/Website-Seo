@@ -63,11 +63,15 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!menuOpen) return
+    document.body.classList.add('menu-open')
     const closeOnEscape = event => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.classList.remove('menu-open')
+      window.removeEventListener('keydown', closeOnEscape)
+    }
   }, [menuOpen])
 
   return (

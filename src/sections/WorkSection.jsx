@@ -25,9 +25,9 @@ export default function WorkSection() {
       <header className="projects-heading">
         <div>
           <p className="section-index"><span>02</span> SELECTED SYSTEMS</p>
-          <h2 id="work-heading">Made to<br /><em>make sense.</em></h2>
+          <h2 id="work-heading">Work with<br /><em>a purpose.</em></h2>
         </div>
-        <p>Four practical builds, each with a different problem to solve. Follow the line from input to outcome.</p>
+        <p>Four practical builds across logistics, document automation, integrations, and verification.</p>
       </header>
       <div className="project-window">
         <div className="project-track">

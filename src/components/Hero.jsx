@@ -42,7 +42,7 @@ export default function Hero() {
       </div>
       <div className="hero-composition">
         <div className="hero-wordmark">
-          <p className="hero-index"><span>01</span> FULL-STACK DEVELOPER</p>
+          <p className="hero-index"><span>01</span> FULL-STACK &amp; AI ENGINEER</p>
           <h1 id="hero-title" aria-label="Jatin Khandal">
             <AnimatedWord text="Jatin" className="hero-first" />
             <span className="hero-surname" aria-hidden="true">
@@ -50,7 +50,7 @@ export default function Hero() {
               <span className="hero-period hero-char">.</span>
             </span>
           </h1>
-          <p className="hero-role">Full Stack Developer <span>/</span> AI &amp; Machine Learning</p>
+          <p className="hero-role">I build clear interfaces, reliable APIs, and useful AI workflows.</p>
         </div>
         <div
           className="hero-artwork"
@@ -89,7 +89,12 @@ export default function Hero() {
         </div>
       </div>
       <div className="hero-bottomline">
-        <p>Jaipur-based full stack and website developer building useful software for real-world problems — from document workflows to connected logistics systems.</p>
+        <p>Jaipur-based engineering student turning real operational problems into practical software.</p>
+        <div className="hero-facts" aria-label="Portfolio highlights">
+          <span><b>04</b> selected systems</span>
+          <span><b>AI + DS</b> degree</span>
+          <span><b>2026</b> internship track</span>
+        </div>
         <div className="hero-actions">
           <Link className="hero-primary magnetic-button" to="/#work">Explore selected work <ArrowDownRight size={17} aria-hidden="true" /></Link>
           <a className="hero-secondary magnetic-button" href={profile.resume} target="_blank" rel="noopener noreferrer">Resume <ArrowUpRight size={15} aria-hidden="true" /></a>

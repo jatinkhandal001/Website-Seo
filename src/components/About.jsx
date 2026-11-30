@@ -5,8 +5,8 @@ export default function About() {
   return (
     <Section id="about" title="About & philosophy" className="about-section">
         <p className="big">
-          I'm a B.Tech student in AI &amp; Data Science at {education.school.split(',')[0]} ({education.years.replace(' — ', '–')}).
-          I enjoy practical engineering: making complex workflows clearer, safer, and easier to maintain.
+          B.Tech in AI &amp; Data Science at {education.school.split(',')[0]}, graduating {education.years.split(' — ')[1]}.
+          I work across the stack to make complex workflows easier to understand, use, and maintain.
         </p>
         <div className="philosophy-grid">
           <article><span>01</span><h3>Prefer clear rules</h3><p>Deterministic field mapping keeps invoice extraction predictable and easy to validate.</p></article>
