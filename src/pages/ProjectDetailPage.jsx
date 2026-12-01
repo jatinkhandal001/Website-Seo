@@ -26,7 +26,13 @@ export default function ProjectDetailPage() {
 
   return (
     <article className={`project-detail project-detail--${project.id}`}>
-      <Link className="project-back-link" to="/#work" viewTransition aria-label="Back to selected work"><ArrowLeft size={15} aria-hidden="true" /> Selected work</Link>
+      <nav className="project-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><Link to="/" viewTransition>Home</Link></li>
+          <li><Link to="/#work" viewTransition>Selected work</Link></li>
+          <li aria-current="page">{project.title}</li>
+        </ol>
+      </nav>
       <header className="project-detail-heading">
         <p className="section-index"><span>{project.kind}</span> CASE STUDY</p>
         <h1 style={{ viewTransitionName: `project-${project.slug}` }}>{project.title}</h1>

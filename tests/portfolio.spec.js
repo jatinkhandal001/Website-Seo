@@ -19,7 +19,7 @@ test('pre-rendered homepage hydrates and project navigation returns to its ancho
   await expect(page.getByRole('heading', { level: 1, name: 'Truck Management System' })).toBeVisible()
   await expect(page).toHaveTitle(/Truck Management System/)
 
-  await page.getByRole('link', { name: 'Selected work', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Selected work' }).click()
   await expect(page).toHaveURL(/\/#work$/)
   await expect(page.locator('#work')).toBeVisible()
   expect(errors.filter(message => /hydration|React recovered|error #41[89]|error #422/.test(message))).toEqual([])
@@ -34,6 +34,8 @@ test('project route serves unique metadata and its prerendered case study', asyn
   expect(new URL(canonical).pathname).toBe('/projects/truck/')
   expect(html).toContain('A logistics dashboard for managing trucks, dispatch and load assignments')
   expect(html).toContain('og/project-truck.svg')
+  expect(html).toContain('<nav class="project-breadcrumb" aria-label="Breadcrumb">')
+  expect(html).toContain('<li aria-current="page">Truck Management System</li>')
 })
 
 test('unknown client-side route presents a noindex not-found page', async ({ page }) => {

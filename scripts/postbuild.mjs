@@ -25,6 +25,7 @@ const person = {
   '@type': 'Person', '@id': `${url}/#person`, name: profile.name, alternateName: profile.handle, url,
   jobTitle: 'Full Stack Developer',
   description: `${profile.name} is a full stack and website developer in Jaipur, Rajasthan, building modern web apps with Python, React and FastAPI, with a focus on AI and machine learning.`,
+  image: { '@id': `${url}/#primaryimage` },
   address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressRegion: 'Rajasthan', addressCountry: 'IN' },
   affiliation: { '@type': 'CollegeOrUniversity', name: education.school.split(',')[0] },
   knowsAbout: [...stack, 'Full-stack development', 'Website development', 'Web application development', 'Software engineering', 'REST APIs', 'Artificial intelligence', 'Machine learning'],
@@ -37,6 +38,8 @@ const projectNodes = projects.map(project => ({
   name: project.title,
   description: project.desc,
   url: `${url}/projects/${project.id}/`,
+  image: `${url}/og/project-${project.id}.svg`,
+  mainEntityOfPage: `${url}/projects/${project.id}/`,
   creator: { '@id': person['@id'] },
   isPartOf: { '@id': `${url}/#website` },
   inLanguage: 'en-IN',
@@ -46,7 +49,8 @@ const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: profile.name, alternateName: `${profile.name} Portfolio`, inLanguage: 'en-IN', publisher: { '@id': person['@id'] } },
-    { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, name: `${profile.name} | Full Stack & Website Developer in Jaipur`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
+    { '@type': 'ImageObject', '@id': `${url}/#primaryimage`, url: `${url}/og.png`, contentUrl: `${url}/og.png`, width: 1200, height: 630, caption: `${profile.name} — Full Stack and Website Developer in Jaipur` },
+    { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, name: `${profile.name} | Full Stack & Website Developer in Jaipur`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, primaryImageOfPage: { '@id': `${url}/#primaryimage` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
     { '@type': 'ItemList', '@id': `${url}/#selected-projects`, name: 'Selected software projects', itemListElement: projectNodes.map((project, index) => ({ '@type': 'ListItem', position: index + 1, item: { '@id': project['@id'] } })) },
     ...projectNodes,
     person,
@@ -56,6 +60,7 @@ const graph = {
 function projectGraph(project) {
   const projectNode = projectNodes.find(node => node['@id'] === `${url}/projects/${project.id}/#project`)
   const projectUrl = `${url}/projects/${project.id}/`
+  const breadcrumbId = `${projectUrl}#breadcrumb`
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -68,9 +73,26 @@ function projectGraph(project) {
         inLanguage: 'en-IN',
         isPartOf: { '@id': `${url}/#website` },
         mainEntity: { '@id': projectNode['@id'] },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: projectNode.image,
+          contentUrl: projectNode.image,
+          width: 1200,
+          height: 630,
+        },
+        breadcrumb: { '@id': breadcrumbId },
       },
       projectNode,
       person,
+      {
+        '@type': 'BreadcrumbList',
+        '@id': breadcrumbId,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${url}/` },
+          { '@type': 'ListItem', position: 2, name: 'Selected work', item: `${url}/#work` },
+          { '@type': 'ListItem', position: 3, name: project.title, item: projectUrl },
+        ],
+      },
     ],
   }
 }
@@ -200,6 +222,7 @@ assert.equal(emittedGraph['@context'], 'https://schema.org', 'Unexpected structu
 assert.ok(emittedGraph['@graph'].some(item => item['@type'] === 'Person' && item.name === profile.name), 'Person schema is missing.')
 assert.ok(emittedGraph['@graph'].some(item => item['@type'] === 'WebSite'), 'WebSite schema is missing.')
 assert.ok(emittedGraph['@graph'].some(item => item['@type'] === 'ProfilePage'), 'ProfilePage schema is missing.')
+assert.ok(emittedGraph['@graph'].some(item => item['@type'] === 'ImageObject' && item.contentUrl === `${url}/og.png`), 'Homepage image schema is missing.')
 const emittedProjects = emittedGraph['@graph'].filter(item => item['@type'] === 'CreativeWork')
 assert.equal(emittedProjects.length, projects.length, 'CreativeWork schema does not match the visible project count.')
 for (const project of projects) {
@@ -210,6 +233,11 @@ for (const project of projects) {
   assert.ok(projectHtml.includes(`<link rel="canonical" href="${url}/projects/${project.id}/"`), `Project canonical URL is missing: ${project.id}`)
   assert.ok(projectHtml.includes(`https://schema.org`), `Project structured data is missing: ${project.id}`)
   assert.ok(fs.existsSync(path.join('dist', 'og', `project-${project.id}.svg`)), `Project OG image is missing: ${project.id}`)
+  const projectJsonLd = JSON.parse(projectHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+  const projectPage = projectJsonLd['@graph'].find(item => item['@type'] === 'WebPage')
+  const breadcrumb = projectJsonLd['@graph'].find(item => item['@type'] === 'BreadcrumbList')
+  assert.equal(projectPage?.breadcrumb?.['@id'], `${url}/projects/${project.id}/#breadcrumb`, `Project breadcrumb reference is missing: ${project.id}`)
+  assert.deepEqual(breadcrumb?.itemListElement.map(item => item.position), [1, 2, 3], `Project breadcrumb positions are invalid: ${project.id}`)
 }
 const projectList = emittedGraph['@graph'].find(item => item['@type'] === 'ItemList')
 assert.equal(projectList?.itemListElement.length, projects.length, 'Selected-projects ItemList does not match the project count.')
