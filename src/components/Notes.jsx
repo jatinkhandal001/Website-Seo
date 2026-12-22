@@ -1,4 +1,5 @@
 import { notes } from '../data'
+import { Link } from 'react-router-dom'
 import { Section } from './ui'
 
 export default function Notes() {
@@ -9,7 +10,7 @@ export default function Notes() {
         {notes.map(n => (
           <li key={n.title}>
             <div className="note-meta"><span>{n.n}</span><span>{n.topic}</span></div>
-            <h3>{n.title}</h3>
+            <h3><Link to={`/notes/${n.slug}/`}>{n.title}</Link></h3>
             <p>{n.sum}</p>
           </li>
         ))}

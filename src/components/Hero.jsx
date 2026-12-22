@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
-import { profile } from '../data'
+import { profile, profilePhoto } from '../data'
 
 function AnimatedWord({ text, className }) {
   return (
@@ -43,6 +43,7 @@ export default function Hero() {
       <div className="hero-composition">
         <div className="hero-wordmark">
           <p className="hero-index"><span>01</span> FULL-STACK &amp; AI ENGINEER</p>
+          {profilePhoto && <img className="hero-profile-photo" src={profilePhoto} alt="Jatin Khandal" width="96" height="96" />}
           <h1 id="hero-title" aria-label="Jatin Khandal">
             <AnimatedWord text="Jatin" className="hero-first" />
             <span className="hero-surname" aria-hidden="true">

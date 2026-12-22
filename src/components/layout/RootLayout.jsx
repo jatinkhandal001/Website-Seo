@@ -107,6 +107,8 @@ export default function RootLayout() {
   }, [])
 
   useEffect(() => {
+    if (location.pathname !== '/') return
+
     let disposed = false
     let cleanupMotion = () => {}
 

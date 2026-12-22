@@ -1,28 +1,47 @@
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { Flip } from 'gsap/Flip'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(Flip, ScrollTrigger, useGSAP)
+import { useEffect, useRef } from 'react'
 
 export default function ProjectData({ project }) {
   const flipRef = useRef(null)
   const detailsRef = useRef(null)
-  const { contextSafe } = useGSAP({ scope: detailsRef })
+  const pluginsRef = useRef(null)
+  const contextRef = useRef(null)
 
-  const animateLayout = contextSafe(state => {
-    Flip.from(state, {
-      duration: 0.65,
-      ease: 'expo.inOut',
-      nested: true,
-      onComplete: () => ScrollTrigger.refresh(),
+  useEffect(() => {
+    let disposed = false
+    Promise.all([import('gsap'), import('gsap/Flip'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { Flip }, { ScrollTrigger }]) => {
+      if (disposed) return
+      gsap.registerPlugin(Flip, ScrollTrigger)
+      pluginsRef.current = { gsap, Flip, ScrollTrigger }
+    }).catch(error => {
+      console.error('Unable to initialize the project data animation.', error)
     })
-  })
+
+    return () => {
+      disposed = true
+      contextRef.current?.revert()
+      pluginsRef.current = null
+    }
+  }, [])
 
   const captureLayout = event => {
+    const { Flip } = pluginsRef.current || {}
+    if (!Flip) return
     const panel = event.currentTarget.closest('.project-panel')
     flipRef.current = Flip.getState(panel)
+  }
+
+  const animateLayout = state => {
+    const plugins = pluginsRef.current
+    if (!plugins || !detailsRef.current) return
+    contextRef.current?.revert()
+    contextRef.current = plugins.gsap.context(() => {
+      plugins.Flip.from(state, {
+        duration: 0.65,
+        ease: 'expo.inOut',
+        nested: true,
+        onComplete: () => plugins.ScrollTrigger.refresh(),
+      })
+    }, detailsRef.current)
   }
 
   const handleToggle = () => {

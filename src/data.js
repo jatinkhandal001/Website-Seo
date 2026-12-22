@@ -11,6 +11,9 @@ export const profile = {
   linkedin: 'https://linkedin.com/in/jatinkhandal001',
   resume: 'https://drive.google.com/file/d/1iFAUR1sU5U2mnQ009lDYLyWQ-q36Zwx9/view',
 }
+export const profilePhoto = import.meta.env && import.meta.env.VITE_PROFILE_PHOTO_EXISTS
+  ? '/jatin-khandal.webp'
+  : null
 export const stack = ['Python', 'React', 'FastAPI', 'JavaScript', 'TypeScript', 'MongoDB', 'Tailwind CSS', 'REST APIs', 'AI / ML', 'Git']
 export const status = { dev: { label: 'In development', tone: 'bg-warn' }, built: { label: 'Built', tone: 'bg-ok' } }
 
@@ -97,9 +100,68 @@ export const architectureFlows = [
 ]
 
 export const notes = [
-  { n: '001', topic: 'React + FastAPI', title: 'Debugging React-to-FastAPI connectivity under strict CORS policies', sum: 'OPTIONS preflight, cookies across localhost ports, and proxy mismatches.' },
-  { n: '002', topic: 'OCR pipelines', project: 'invoice', title: 'Designing reliable invoice extraction without LLM overhead', sum: 'Deterministic regex and alias mapping versus model calls for GST invoices.' },
-  { n: '003', topic: 'Data validation', title: 'Validating messy financial data with Pydantic V2', sum: 'Schema reconciliation for user-uploaded CSV and JSON with malformed currency values.' },
+  {
+    n: '001',
+    slug: 'react-fastapi-cors',
+    topic: 'React + FastAPI',
+    title: 'Debugging React-to-FastAPI connectivity under strict CORS policies',
+    sum: 'OPTIONS preflight, cookies across localhost ports, and proxy mismatches.',
+    author: profile.name,
+    sections: [
+      {
+        heading: 'What this note covers',
+        paragraphs: [
+          'This note records a React-to-FastAPI connectivity topic under strict CORS policies.',
+          'The engineering outline calls out OPTIONS preflight requests, cookies across localhost ports, and proxy mismatches.',
+        ],
+      },
+    ],
+    todos: [
+      'Confirm the browser error, the exact local origins and ports, the CORS settings, and the proxy configuration before publishing a specific diagnosis or fix.',
+    ],
+  },
+  {
+    n: '002',
+    slug: 'deterministic-invoice-extraction',
+    topic: 'OCR pipelines',
+    project: 'invoice',
+    title: 'Designing reliable invoice extraction without LLM overhead',
+    sum: 'Deterministic regex and alias mapping versus model calls for GST invoices.',
+    author: profile.name,
+    sections: [
+      {
+        heading: 'A deterministic mapping flow',
+        paragraphs: [
+          'Indian GST invoices can use different names for the same fields, so a parser cannot rely on one fixed label per field.',
+          'The project outline describes reading a PDF, matching field names against an alias table, and using a Python mapper to normalize the fields into a validated structure.',
+          'Its stated design choice is deterministic, alias-driven mapping rather than LLM calls.',
+        ],
+      },
+    ],
+    todos: [
+      'Confirm the supported invoice fields and aliases, OCR implementation details, validation rules, and test examples before adding implementation-specific guidance.',
+    ],
+  },
+  {
+    n: '003',
+    slug: 'pydantic-v2-financial-data-validation',
+    topic: 'Data validation',
+    title: 'Validating messy financial data with Pydantic V2',
+    sum: 'Schema reconciliation for user-uploaded CSV and JSON with malformed currency values.',
+    author: profile.name,
+    sections: [
+      {
+        heading: 'The validation problem',
+        paragraphs: [
+          'This note is about schema reconciliation for user-uploaded CSV and JSON data when currency values may be malformed.',
+          'The existing outline identifies Pydantic V2 as the validation topic, but does not specify the schemas or how malformed values are handled.',
+        ],
+      },
+    ],
+    todos: [
+      'Confirm the input schema, accepted currency formats, malformed-value examples, and intended validation errors before documenting a concrete parsing strategy.',
+    ],
+  },
 ]
 
 export const learning = ['FastAPI (advanced patterns)', 'React and JavaScript depth', 'Data structures & algorithms (LeetCode 75)', 'System design basics']

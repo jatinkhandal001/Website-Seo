@@ -1,10 +1,12 @@
-import { profile } from './data.js'
+import { notes, profile } from './data.js'
 import { getProjectBySlug } from './data/projectsData.js'
 import { site } from './site.js'
 
 export function getPageMetadata(pathname = '/', origin = site.url) {
   const projectSlug = pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1]
   const project = projectSlug && getProjectBySlug(decodeURIComponent(projectSlug))
+  const noteSlug = pathname.match(/^\/notes\/([^/]+)\/?$/)?.[1]
+  const note = noteSlug && notes.find(item => item.slug === decodeURIComponent(noteSlug))
   const base = {
     title: `${profile.name} | Full Stack & Website Developer in Jaipur`,
     description: `${profile.name} (${profile.handle}) is a full stack and website developer in Jaipur, building modern web apps with React, Python and FastAPI. Explore selected projects.`,
@@ -13,10 +15,36 @@ export function getPageMetadata(pathname = '/', origin = site.url) {
     image: `${origin}/og.png`,
     imageAlt: `${profile.name} — Full Stack and Website Developer in Jaipur`,
     imageType: 'image/png',
+    imageWidth: '1200',
+    imageHeight: '630',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1',
   }
 
   if (!projectSlug && (pathname === '/' || pathname === '/index.html')) return base
+  if (noteSlug && note) {
+    const canonical = `${origin}/notes/${note.slug}/`
+    return {
+      title: `${note.title} | ${profile.name}`,
+      description: `${note.sum} By ${profile.name}.`,
+      canonical,
+      type: 'article',
+      image: `${origin}/og.png`,
+      imageAlt: `${note.title} — engineering note by ${profile.name}`,
+      imageType: 'image/png',
+      imageWidth: '1200',
+      imageHeight: '630',
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+    }
+  }
+  if (noteSlug) {
+    return {
+      ...base,
+      title: `Note not found | ${profile.name}`,
+      description: 'The requested engineering note was not found.',
+      canonical: `${origin}${pathname}`,
+      robots: 'noindex, follow',
+    }
+  }
   if (!projectSlug) {
     return {
       ...base,
@@ -42,9 +70,11 @@ export function getPageMetadata(pathname = '/', origin = site.url) {
     description: project.desc,
     canonical,
     type: 'article',
-    image: `${origin}/og/project-${project.slug}.svg`,
+    image: `${origin}/og/project-${project.slug}.png`,
     imageAlt: `${project.title} case study by ${profile.name}`,
-    imageType: 'image/svg+xml',
+    imageType: 'image/png',
+    imageWidth: '1200',
+    imageHeight: '630',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1',
   }
 }
@@ -62,9 +92,14 @@ export function applyPageMetadata(metadata) {
     [document.querySelector('meta[property="og:image"]'), 'content', metadata.image],
     [document.querySelector('meta[property="og:image:alt"]'), 'content', metadata.imageAlt],
     [document.querySelector('meta[property="og:image:type"]'), 'content', metadata.imageType],
+    [document.querySelector('meta[property="og:image:width"]'), 'content', metadata.imageWidth],
+    [document.querySelector('meta[property="og:image:height"]'), 'content', metadata.imageHeight],
     [document.querySelector('meta[name="twitter:title"]'), 'content', metadata.title],
     [document.querySelector('meta[name="twitter:description"]'), 'content', metadata.description],
     [document.querySelector('meta[name="twitter:image"]'), 'content', metadata.image],
+    [document.querySelector('meta[name="twitter:image:alt"]'), 'content', metadata.imageAlt],
+    [document.querySelector('link[hreflang="en-IN"]'), 'href', metadata.canonical],
+    [document.querySelector('link[hreflang="x-default"]'), 'href', metadata.canonical],
   ].filter(([element]) => element)
   const previous = updates.map(([element, property]) => [element, property, element[property]])
 

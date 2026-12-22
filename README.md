@@ -26,13 +26,14 @@ The Three.js library is imported only when the technology scene is supported and
 
 ## SEO and deployment
 
-The build pre-renders `/` and every `/projects/:slug/` route. `scripts/postbuild.mjs` emits project-specific metadata and structured data, `dist/og/project-*.svg` share cards, `sitemap.xml`, and `robots.txt`. Netlify serves each generated route directly; there is no SPA rewrite, so unknown URLs use the real `404.html` response.
+The build pre-renders `/`, every `/projects/:slug/` route, and every `/notes/:slug/` route. `scripts/postbuild.mjs` emits route-specific metadata and structured data, 1200×630 PNG project share cards, `sitemap.xml`, and `robots.txt`. Vercel serves the generated routes directly; unknown URLs use the real `404.html` response.
 
 Before deploying:
 
-1. Set `SITE_URL` in Netlify to the production origin without a path. Netlify's `URL` is used as a fallback; `src/site.js` supplies the current default.
+1. The canonical production origin is `https://jatinkhandal.vercel.app`, configured in `src/site.js`; pre-rendering always uses that value.
 2. Verify public email, profile, and resume URLs in `src/data.js`. Add project repository or demo URLs only when those public links are available.
-3. Check the homepage, each `/projects/<slug>/` page, `/robots.txt`, `/sitemap.xml`, and the host's 404 response.
-4. Add the deployed domain to Google Search Console and Bing Webmaster Tools, verify ownership, and submit the sitemap.
+3. Add a real portrait at `public/jatin-khandal.webp` to show it on the homepage and include it in Person structured data. Confirm the TODO-marked details in each engineering note before publishing definitive technical guidance.
+4. Check the homepage, each project and note page, `/robots.txt`, `/sitemap.xml`, and the host's 404 response.
+5. Add the deployed domain to Google Search Console and Bing Webmaster Tools, verify ownership, and submit the sitemap.
 
 Search engines and social platforms control indexing and preview behavior; metadata and sitemap submission do not guarantee rankings or indexing.

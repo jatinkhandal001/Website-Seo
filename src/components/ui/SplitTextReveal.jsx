@@ -1,27 +1,34 @@
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(ScrollTrigger, useGSAP)
+import { useEffect, useRef } from 'react'
 
 export default function SplitTextReveal({ lines, as: Tag = 'h2', delay = 0, className = '' }) {
   const containerRef = useRef(null)
 
-  useGSAP(() => {
-    const motion = gsap.matchMedia()
-    motion.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo('.split-line-inner', { yPercent: 110 }, {
-        yPercent: 0,
-        duration: 1.1,
-        stagger: 0.09,
-        delay,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: containerRef.current, start: 'top 85%', once: true },
+  useEffect(() => {
+    let disposed = false
+    let motion
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (disposed || !containerRef.current) return
+      gsap.registerPlugin(ScrollTrigger)
+      motion = gsap.matchMedia()
+      motion.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(containerRef.current.querySelectorAll('.split-line-inner'), { yPercent: 110 }, {
+          yPercent: 0,
+          duration: 1.1,
+          stagger: 0.09,
+          delay,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: containerRef.current, start: 'top 85%', once: true },
+        })
       })
+    }).catch(error => {
+      console.error('Unable to initialize the split-text reveal.', error)
     })
-    return () => motion.revert()
-  }, { scope: containerRef, dependencies: [delay] })
+
+    return () => {
+      disposed = true
+      motion?.revert()
+    }
+  }, [delay])
 
   return (
     <Tag ref={containerRef} className={className}>

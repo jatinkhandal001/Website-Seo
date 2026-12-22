@@ -23,6 +23,13 @@ const routes = [
         },
       },
       {
+        path: 'notes/:slug',
+        lazy: async () => {
+          const { default: Component } = await import('./pages/NotePage')
+          return { Component }
+        },
+      },
+      {
         path: '*',
         lazy: async () => {
           const { default: Component } = await import('./pages/NotFoundPage')

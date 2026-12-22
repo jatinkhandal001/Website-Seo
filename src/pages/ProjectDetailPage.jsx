@@ -42,16 +42,16 @@ export default function ProjectDetailPage() {
       <ProjectVisual id={project.id} />
       <div className="project-detail-grid">
         <section>
-          <p className="section-index"><span>01</span> THE PROBLEM</p>
+          <h2 className="section-index"><span>01</span> THE PROBLEM</h2>
           <p>{project.problem}</p>
         </section>
         <section>
-          <p className="section-index"><span>02</span> THE APPROACH</p>
+          <h2 className="section-index"><span>02</span> THE APPROACH</h2>
           <p>{project.approach}</p>
         </section>
       </div>
       <section className="project-detail-features">
-        <p className="section-index"><span>03</span> KEY CAPABILITIES</p>
+        <h2 className="section-index"><span>03</span> KEY CAPABILITIES</h2>
         <ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
       </section>
       <div className="project-detail-actions">

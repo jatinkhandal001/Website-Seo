@@ -1,36 +1,48 @@
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(useGSAP)
+import { useEffect, useRef } from 'react'
 
 export default function MagneticControl({ children, strength = 0.16 }) {
   const wrapRef = useRef(null)
 
-  useGSAP(() => {
-    const element = wrapRef.current
-    if (!element || window.matchMedia('(hover: none)').matches) return
+  useEffect(() => {
+    let disposed = false
+    let cleanup = () => {}
 
-    const moveX = gsap.quickTo(element, 'x', { duration: 0.32, ease: 'power3.out' })
-    const moveY = gsap.quickTo(element, 'y', { duration: 0.32, ease: 'power3.out' })
-    const move = event => {
-      const bounds = element.getBoundingClientRect()
-      moveX(Math.max(-9, Math.min(9, (event.clientX - bounds.left - bounds.width / 2) * strength)))
-      moveY(Math.max(-7, Math.min(7, (event.clientY - bounds.top - bounds.height / 2) * strength)))
-    }
-    const reset = () => {
-      moveX(0)
-      moveY(0)
-    }
+    import('gsap').then(({ gsap }) => {
+      const element = wrapRef.current
+      if (disposed || !element || window.matchMedia('(hover: none)').matches) return
 
-    element.addEventListener('pointermove', move)
-    element.addEventListener('pointerleave', reset)
+      let move
+      let reset
+      const context = gsap.context(() => {
+        const moveX = gsap.quickTo(element, 'x', { duration: 0.32, ease: 'power3.out' })
+        const moveY = gsap.quickTo(element, 'y', { duration: 0.32, ease: 'power3.out' })
+        move = event => {
+          const bounds = element.getBoundingClientRect()
+          moveX(Math.max(-9, Math.min(9, (event.clientX - bounds.left - bounds.width / 2) * strength)))
+          moveY(Math.max(-7, Math.min(7, (event.clientY - bounds.top - bounds.height / 2) * strength)))
+        }
+        reset = () => {
+          moveX(0)
+          moveY(0)
+        }
+        element.addEventListener('pointermove', move)
+        element.addEventListener('pointerleave', reset)
+      }, element)
+
+      cleanup = () => {
+        element.removeEventListener('pointermove', move)
+        element.removeEventListener('pointerleave', reset)
+        context.revert()
+      }
+    }).catch(error => {
+      console.error('Unable to initialize the magnetic control.', error)
+    })
+
     return () => {
-      element.removeEventListener('pointermove', move)
-      element.removeEventListener('pointerleave', reset)
-      gsap.set(element, { clearProps: 'transform' })
+      disposed = true
+      cleanup()
     }
-  }, { scope: wrapRef, dependencies: [strength], revertOnUpdate: true })
+  }, [strength])
 
   return (
     <span ref={wrapRef} className="magnetic-wrap">
