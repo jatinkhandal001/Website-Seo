@@ -1,4 +1,4 @@
-import { education, certs, learning } from '../data'
+import { profile, education, certs, learning } from '../data'
 import { Section } from './ui'
 
 export default function About() {
@@ -8,6 +8,7 @@ export default function About() {
           B.Tech in AI &amp; Data Science at {education.school.split(',')[0]}, graduating {education.years.split(' — ')[1]}.
           I work across the stack to make complex workflows easier to understand, use, and maintain.
         </p>
+        <p className="intro">I am {profile.name}, also online as <strong>{profile.handle}</strong> on <a href={profile.github} rel="me noopener noreferrer">GitHub</a> and <a href={profile.linkedin} rel="me noopener noreferrer">LinkedIn</a>, a {profile.role.toLowerCase()} based in {profile.location}.</p>
         <div className="philosophy-grid">
           <article><span>01</span><h3>Prefer clear rules</h3><p>Deterministic field mapping keeps invoice extraction predictable and easy to validate.</p></article>
           <article><span>02</span><h3>Keep boundaries safe</h3><p>Server-side OAuth handling keeps authorization details out of the browser.</p></article>

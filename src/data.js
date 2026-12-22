@@ -157,3 +157,12 @@ export const experience = [
     ],
   },
 ]
+
+// Visible FAQ content. The same entries feed the FAQPage structured data at build time.
+export const faqs = [
+  { q: 'Who is Jatin Khandal?', a: `${profile.name} (${profile.handle}) is a full stack developer from ${profile.location}. He builds web applications with React, Python and FastAPI, with a focus on AI and machine learning.` },
+  { q: 'What does Jatin Khandal build?', a: 'Logistics dashboards, invoice-extraction pipelines, third-party API integrations and identity-verification tools, each with a documented engineering case study on this site.' },
+  { q: 'Is jatinkhandal001 the same person as Jatin Khandal?', a: `Yes. jatinkhandal001 is the username ${profile.name} uses on GitHub and LinkedIn, and the name of this portfolio.` },
+  { q: 'Where does Jatin Khandal work and study?', a: `${profile.name} is studying ${education.degree} at ${education.school} (${education.years}) and has completed software and machine-learning internships.` },
+  { q: 'How can I hire or contact Jatin Khandal?', a: `Email ${profile.email} or message ${profile.name} on LinkedIn. He is open to internships, full-time roles and focused freelance work.` },
+]

@@ -12,7 +12,7 @@ export default function Technology() {
     <Section id="stack" title="Technology" className="technology-section">
       <div className="technology-intro">
         <p className="section-index"><span>03</span> THE TOOLKIT</p>
-        <p>Tools are useful in context. Explore the pieces I use to turn a product idea into a working system.</p>
+        <p>Tools matter in context. Explore the pieces I use to turn a product idea into a working system.</p>
       </div>
       <div className="tech-layout">
         <div className="tech-console">

@@ -7,7 +7,7 @@ export function getPageMetadata(pathname = '/', origin = site.url) {
   const project = projectSlug && getProjectBySlug(decodeURIComponent(projectSlug))
   const base = {
     title: `${profile.name} | Full Stack & Website Developer in Jaipur`,
-    description: `${profile.name} is a full stack and website developer in Jaipur, building modern web apps with React, Python and FastAPI. Explore selected projects.`,
+    description: `${profile.name} (${profile.handle}) is a full stack and website developer in Jaipur, building modern web apps with React, Python and FastAPI. Explore selected projects.`,
     canonical: `${origin}/`,
     type: 'profile',
     image: `${origin}/og.png`,

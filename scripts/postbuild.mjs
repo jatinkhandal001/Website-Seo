@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { render } from '../.ssr/entry-server.js'
-import { profile, stack, education, projects } from '../src/data.js'
+import { profile, stack, education, projects, faqs, experience } from '../src/data.js'
 import { getPageMetadata } from '../src/seo.js'
 import { site } from '../src/site.js'
 
@@ -22,9 +22,9 @@ if (!['https:', 'http:'].includes(parsedUrl.protocol) || parsedUrl.username || p
 const url = parsedUrl.origin
 const realEmail = !profile.email.includes('example.com')
 const person = {
-  '@type': 'Person', '@id': `${url}/#person`, name: profile.name, alternateName: profile.handle, url,
+  '@type': 'Person', '@id': `${url}/#person`, name: profile.name, givenName: 'Jatin', familyName: 'Khandal', alternateName: [profile.handle, `${profile.name} Jaipur`, `${profile.name} developer`], identifier: profile.handle, url, mainEntityOfPage: { '@id': `${url}/#profile` }, homeLocation: { '@type': 'Place', name: 'Jaipur, Rajasthan, India' }, alumniOf: { '@type': 'CollegeOrUniversity', name: education.school.split(',')[0] }, worksFor: experience.filter(e => e.current).map(e => ({ '@type': 'Organization', name: e.company })), hasOccupation: { '@type': 'Occupation', name: 'Full Stack Developer', occupationLocation: { '@type': 'City', name: 'Jaipur' } },
   jobTitle: 'Full Stack Developer',
-  description: `${profile.name} is a full stack and website developer in Jaipur, Rajasthan, building modern web apps with Python, React and FastAPI, with a focus on AI and machine learning.`,
+  description: `${profile.name} (${profile.handle}) is a full stack and website developer in Jaipur, Rajasthan, building modern web apps with Python, React and FastAPI, with a focus on AI and machine learning.`,
   image: { '@id': `${url}/#primaryimage` },
   address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressRegion: 'Rajasthan', addressCountry: 'IN' },
   affiliation: { '@type': 'CollegeOrUniversity', name: education.school.split(',')[0] },
@@ -48,10 +48,12 @@ const projectNodes = projects.map(project => ({
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: profile.name, alternateName: `${profile.name} Portfolio`, inLanguage: 'en-IN', publisher: { '@id': person['@id'] } },
+    { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: profile.name, alternateName: [`${profile.name} Portfolio`, profile.handle, `${profile.handle} portfolio`], inLanguage: 'en-IN', publisher: { '@id': person['@id'] } },
     { '@type': 'ImageObject', '@id': `${url}/#primaryimage`, url: `${url}/og.png`, contentUrl: `${url}/og.png`, width: 1200, height: 630, caption: `${profile.name} — Full Stack and Website Developer in Jaipur` },
     { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, name: `${profile.name} | Full Stack & Website Developer in Jaipur`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, primaryImageOfPage: { '@id': `${url}/#primaryimage` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
     { '@type': 'ItemList', '@id': `${url}/#selected-projects`, name: 'Selected software projects', itemListElement: projectNodes.map((project, index) => ({ '@type': 'ListItem', position: index + 1, item: { '@id': project['@id'] } })) },
+    { '@type': 'FAQPage', '@id': `${url}/#faq`, mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    { '@type': 'BreadcrumbList', '@id': `${url}/#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Jatin Khandal', item: `${url}/` }] },
     ...projectNodes,
     person,
   ],
@@ -187,10 +189,12 @@ for (const project of projects) {
   fs.writeFileSync(path.join(ogDirectory, `project-${project.id}.svg`), projectOgSvg(project))
 }
 
-const sitemapEntries = [`${url}/`, ...projects.map(project => `${url}/projects/${project.id}/`)]
-  .map(location => `<url><loc>${location}</loc></url>`)
+const lastmod = new Date().toISOString().slice(0, 10)
+const sitemapEntries = [[`${url}/`, '1.0'], ...projects.map(project => [`${url}/projects/${project.id}/`, '0.8'])]
+  .map(([location, priority]) => `<url><loc>${location}</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq><priority>${priority}</priority></url>`)
   .join('')
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapEntries}</urlset>\n`)
+fs.writeFileSync('dist/llms.txt', `# ${profile.name} (${profile.handle})\n\n> ${profile.name}, also known online as ${profile.handle}, is a ${profile.role} based in ${profile.location}, working with React, Python and FastAPI.\n\n- Portfolio: ${url}/\n- GitHub: ${profile.github}\n- LinkedIn: ${profile.linkedin}\n\n## Projects\n${projects.map(p => `- [${p.title}](${url}/projects/${p.id}/): ${p.desc}`).join('\n')}\n`)
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`)
 
 const builtHtml = fs.readFileSync('dist/index.html', 'utf8')
@@ -201,7 +205,7 @@ assert.equal(titleCount, 1, 'Expected exactly one page title.')
 assert.equal(descriptionCount, 1, 'Expected exactly one meta description.')
 assert.equal(canonicalCount, 1, 'Expected exactly one canonical URL.')
 assert.ok(builtHtml.includes('<title>Jatin Khandal | Full Stack &amp; Website Developer in Jaipur</title>'), 'Homepage title does not target the name, role, and location.')
-assert.ok(/<meta name="description" content="[^"]*Jatin Khandal is a full stack and website developer in Jaipur/i.test(builtHtml), 'Meta description does not naturally include the name, role, and location.')
+assert.ok(/<meta name="description" content="[^"]*Jatin Khandal \(jatinkhandal001\) is a full stack and website developer in Jaipur/i.test(builtHtml), 'Meta description does not naturally include the name, role, and location.')
 assert.ok(builtHtml.includes(`<link rel="canonical" href="${url}/"`), 'Canonical URL does not match the production origin.')
 assert.ok(builtHtml.includes(`<meta property="og:url" content="${url}/"`), 'Open Graph URL does not match the canonical URL.')
 assert.ok(!builtHtml.includes('__SITE_URL__') && !builtHtml.includes('<!--app-->') && !builtHtml.includes('<!--jsonld-->'), 'Unreplaced prerender placeholders remain in the output.')

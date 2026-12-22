@@ -7,6 +7,9 @@ import TechSection from '../sections/TechSection'
 import ContactSection from '../sections/ContactSection'
 import Architecture from '../components/Architecture'
 import Notes from '../components/Notes'
+import Faq from '../components/Faq'
+import StatsBand from '../components/StatsBand'
+import CtaBand from '../components/CtaBand'
 import Terminal from '../components/Terminal'
 import { applyPageMetadata, getPageMetadata } from '../seo'
 
@@ -31,16 +34,23 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <StatsBand />
       <WorkSection />
       <AboutSection />
       <TechSection />
       <Architecture />
       <Notes />
+      <Faq />
       <Terminal />
       <ContactSection />
+      <CtaBand />
       <footer className="foot">
-        <span>© {new Date().getFullYear()} {profile.name} ({profile.handle})</span>
-        <span><a href={profile.resume} target="_blank" rel="noopener noreferrer">Resume</a><a href={profile.github} rel="me noopener noreferrer">GitHub</a><a href={profile.linkedin} rel="me noopener noreferrer">LinkedIn</a></span>
+        <div className="foot-cols">
+          <div><strong>{profile.name}</strong><p>{profile.role} · {profile.location}</p></div>
+          <nav aria-label="Footer sections"><h3>Explore</h3><a href="/#about">About</a><a href="/#work">Selected work</a><a href="/#contact">Contact</a></nav>
+          <nav aria-label="Footer links"><h3>Connect</h3><a href={profile.github} rel="me noopener noreferrer">GitHub</a><a href={profile.linkedin} rel="me noopener noreferrer">LinkedIn</a><a href={profile.resume} target="_blank" rel="noopener noreferrer">Resume</a></nav>
+        </div>
+        <div className="foot-legal"><span>© {new Date().getFullYear()} {profile.name} ({profile.handle})</span><span>Built with React, Vite &amp; GSAP</span></div>
       </footer>
     </>
   )
