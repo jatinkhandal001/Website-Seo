@@ -1,0 +1,10 @@
+{
+  "name": "Jatin Khandal | Full Stack Developer",
+  "short_name": "Jatin Khandal",
+  "description": "Portfolio of Jatin Khandal (jatinkhandal001), full stack developer in Jaipur.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f1ec",
+  "theme_color": "#315efb",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

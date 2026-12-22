@@ -1,0 +1,38 @@
+# Jatin Khandal portfolio
+
+React + Vite portfolio with statically pre-rendered homepage and project case studies. The project detail routes are served as individual HTML files, with unique canonical URLs, metadata, structured data, and Open Graph artwork.
+
+## Requirements
+
+- Node.js 22 or later, below 25 (`.nvmrc` selects Node 22)
+- npm
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run preview
+npm run lint
+npm test
+```
+
+`npm test` builds the site and runs the Playwright smoke tests against Vite Preview. Install the Playwright browser once with `npx playwright install chromium` if it is not already available.
+
+Content lives in `src/data.js`; project slugs and media paths are mapped in `src/data/projectsData.js`. Styles and design tokens are in `src/index.css`. The homepage sections and route pages are modular under `src/sections/`, `src/components/`, and `src/pages/`.
+
+The Three.js library is imported only when the technology scene is supported and visible. Lenis smooth scrolling is initialized later on capable desktop devices; native scrolling remains the default.
+
+## SEO and deployment
+
+The build pre-renders `/` and every `/projects/:slug/` route. `scripts/postbuild.mjs` emits project-specific metadata and structured data, `dist/og/project-*.svg` share cards, `sitemap.xml`, and `robots.txt`. Netlify serves each generated route directly; there is no SPA rewrite, so unknown URLs use the real `404.html` response.
+
+Before deploying:
+
+1. Set `SITE_URL` in Netlify to the production origin without a path. Netlify's `URL` is used as a fallback; `src/site.js` supplies the current default.
+2. Verify public email, profile, and resume URLs in `src/data.js`. Add project repository or demo URLs only when those public links are available.
+3. Check the homepage, each `/projects/<slug>/` page, `/robots.txt`, `/sitemap.xml`, and the host's 404 response.
+4. Add the deployed domain to Google Search Console and Bing Webmaster Tools, verify ownership, and submit the sitemap.
+
+Search engines and social platforms control indexing and preview behavior; metadata and sitemap submission do not guarantee rankings or indexing.
