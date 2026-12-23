@@ -10,6 +10,7 @@ export const profile = {
   github: 'https://github.com/jatinkhandal001',
   linkedin: 'https://linkedin.com/in/jatinkhandal001',
   resume: 'https://drive.google.com/file/d/1iFAUR1sU5U2mnQ009lDYLyWQ-q36Zwx9/view',
+  otherPortfolio: 'https://jatinkhandal001.netlify.app/',
 }
 export const profilePhoto = import.meta.env && import.meta.env.VITE_PROFILE_PHOTO_EXISTS
   ? '/jatin-khandal.webp'

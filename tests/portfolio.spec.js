@@ -9,6 +9,9 @@ test('pre-rendered homepage hydrates and project navigation returns to its ancho
 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Jatin Khandal' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open other portfolio in a new tab' }))
+    .toHaveAttribute('href', 'https://jatinkhandal001.netlify.app/')
+  await expect(page.getByRole('link', { name: 'Open other portfolio in a new tab' })).toHaveText('Other portfolio')
   const themeToggle = page.getByRole('button', { name: 'Toggle light and dark theme' })
   await themeToggle.click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
