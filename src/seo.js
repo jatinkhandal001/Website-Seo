@@ -9,7 +9,7 @@ export function getPageMetadata(pathname = '/', origin = site.url) {
   const note = noteSlug && notes.find(item => item.slug === decodeURIComponent(noteSlug))
   const base = {
     title: `${profile.name} | Full Stack & Website Developer in Jaipur`,
-    description: `${profile.name} (${profile.handle}) is a full stack and website developer in Jaipur, building modern web apps with React, Python and FastAPI. Explore selected projects.`,
+    description: `${profile.name} (${profile.handle}) is a full stack and website developer in Jaipur, building modern web apps with React, Python and FastAPI. See my projects.`,
     canonical: `${origin}/`,
     type: 'profile',
     image: `${origin}/og.png`,

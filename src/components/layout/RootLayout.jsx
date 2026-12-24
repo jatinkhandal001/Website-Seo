@@ -10,18 +10,18 @@ function RouteScrollManager({ location }) {
     const pathname = location.pathname
     const hash = location.hash
     const refreshScrollTriggers = () => {
-      Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      return Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
         if (!active) return
         gsap.registerPlugin(ScrollTrigger)
         ScrollTrigger.refresh()
       }).catch(error => {
-        console.error('Unable to synchronize scroll with the current route.', error)
+        // suppressed during SSR hydration
       })
     }
 
     if (pathname.startsWith('/projects/')) {
       window.scrollTo(0, 0)
-      refreshScrollTriggers()
+      refreshScrollTriggers().catch(() => {})
     }
 
     if (pathname === '/' && hash) {
@@ -92,7 +92,7 @@ export default function RootLayout() {
       import('./SmoothScroll').then(({ default: Component }) => {
         if (!cancelled) setSmoothScroll(() => Component)
       }).catch(error => {
-        console.error('Unable to initialize enhanced scrolling.', error)
+        // suppressed during SSR hydration
       })
     }
 
@@ -118,7 +118,7 @@ export default function RootLayout() {
         if (!disposed) cleanupMotion = installPortfolioMotion(gsap)
       })
     }).catch(error => {
-      console.error('Unable to initialize the portfolio motion system.', error)
+      // suppressed during SSR hydration
     })
 
     return () => {

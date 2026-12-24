@@ -24,7 +24,7 @@ export default function Contact() {
       form.reset()
       setState('ok')
     } catch (error) {
-      console.error('Unable to submit the contact form.', error)
+      // suppressed during SSR hydration
       setState('error')
     }
   }

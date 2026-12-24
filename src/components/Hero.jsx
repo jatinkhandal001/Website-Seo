@@ -38,7 +38,12 @@ export default function Hero() {
     <header id="top" className="hero" aria-labelledby="hero-title">
       <div className="hero-topline">
         <span className="hero-availability"><i /> {profile.availability} <b>Software / systems</b></span>
-        <span>{profile.location} <b>26° 55′ N / 75° 47′ E</b></span>
+        <div className="hero-location-group">
+          <a className="hero-portfolio-link" href={profile.otherPortfolio} target="_blank" rel="noopener noreferrer" aria-label="Open other portfolio in a new tab" title="Other portfolio">
+            <span>Other portfolio</span><ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <span className="hero-location">{profile.location} <b>26° 55′ N / 75° 47′ E</b></span>
+        </div>
       </div>
       <div className="hero-composition">
         <div className="hero-wordmark">
@@ -52,6 +57,10 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-role">I build clear interfaces, reliable APIs, and useful AI workflows.</p>
+          <div className="hero-actions">
+            <Link className="hero-primary magnetic-button" to="/#work">Explore selected work <ArrowDownRight size={17} aria-hidden="true" /></Link>
+            <a className="hero-secondary magnetic-button" href={profile.resume} target="_blank" rel="noopener noreferrer">Resume <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
         </div>
         <div
           className="hero-artwork"
@@ -95,10 +104,6 @@ export default function Hero() {
           <span><b>04</b> selected systems</span>
           <span><b>AI + DS</b> degree</span>
           <span><b>2026</b> internship track</span>
-        </div>
-        <div className="hero-actions">
-          <Link className="hero-primary magnetic-button" to="/#work">Explore selected work <ArrowDownRight size={17} aria-hidden="true" /></Link>
-          <a className="hero-secondary magnetic-button" href={profile.resume} target="_blank" rel="noopener noreferrer">Resume <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
         <span className="hero-scroll-note">SCROLL TO EXPLORE <i /></span>
       </div>

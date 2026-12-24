@@ -30,14 +30,19 @@ const person = {
   address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressRegion: 'Rajasthan', addressCountry: 'IN' },
   affiliation: { '@type': 'CollegeOrUniversity', name: education.school.split(',')[0] },
   knowsAbout: [...stack, 'Full-stack development', 'Website development', 'Web application development', 'Software engineering', 'REST APIs', 'Artificial intelligence', 'Machine learning'],
-  sameAs: [profile.github, profile.linkedin].filter(Boolean),
+  sameAs: [profile.github, profile.linkedin, profile.otherPortfolio].filter(Boolean),
   ...(realEmail && { email: profile.email }),
   ...(profilePhoto && { image: `${url}${profilePhoto}` }),
 }
+const dates = { datePublished: site.published, dateModified: site.updated }
+const byPerson = { author: { '@id': person['@id'], name: profile.name }, publisher: { '@id': person['@id'], name: profile.name } }
 const projectNodes = projects.map(project => ({
   '@type': 'CreativeWork',
   '@id': `${url}/projects/${project.id}/#project`,
   name: project.title,
+  headline: project.title,
+  ...dates,
+  ...byPerson,
   description: project.desc,
   url: `${url}/projects/${project.id}/`,
   image: `${url}/og/project-${project.id}.png`,
@@ -50,11 +55,11 @@ const projectNodes = projects.map(project => ({
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: profile.name, alternateName: [`${profile.name} Portfolio`, profile.handle, `${profile.handle} portfolio`], inLanguage: 'en-IN', publisher: { '@id': person['@id'] } },
+    { '@type': 'WebSite', '@id': `${url}/#website`, url: `${url}/`, name: profile.name, description: person.description, alternateName: [`${profile.name} Portfolio`, profile.handle, `${profile.handle} portfolio`], inLanguage: 'en-IN', publisher: { '@id': person['@id'] } },
     { '@type': 'ImageObject', '@id': `${url}/#primaryimage`, url: `${url}/og.png`, contentUrl: `${url}/og.png`, width: 1200, height: 630, caption: `${profile.name} — Full Stack and Website Developer in Jaipur` },
-    { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, name: `${profile.name} | Full Stack & Website Developer in Jaipur`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, primaryImageOfPage: { '@id': `${url}/#primaryimage` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
+    { '@type': 'ProfilePage', '@id': `${url}/#profile`, url: `${url}/`, headline: `${profile.name} | Full Stack & Website Developer in Jaipur`, ...dates, ...byPerson, mainEntityOfPage: `${url}/`, name: `${profile.name} | Full Stack & Website Developer in Jaipur`, description: person.description, inLanguage: 'en-IN', isPartOf: { '@id': `${url}/#website` }, primaryImageOfPage: { '@id': `${url}/#primaryimage` }, about: { '@id': person['@id'] }, mainEntity: { '@id': person['@id'] }, hasPart: projectNodes.map(project => ({ '@id': project['@id'] })) },
     { '@type': 'ItemList', '@id': `${url}/#selected-projects`, name: 'Selected software projects', itemListElement: projectNodes.map((project, index) => ({ '@type': 'ListItem', position: index + 1, item: { '@id': project['@id'] } })) },
-    { '@type': 'FAQPage', '@id': `${url}/#faq`, mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    { '@type': 'FAQPage', '@id': `${url}/#faq`, url: `${url}/#faq`, name: `About ${profile.name}`, headline: `About ${profile.name}`, description: `Questions and answers about ${profile.name}.`, ...dates, ...byPerson, mainEntityOfPage: `${url}/`, mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ...projectNodes,
     person,
   ],
@@ -72,6 +77,9 @@ function projectGraph(project) {
         '@id': projectUrl,
         url: projectUrl,
         name: `${project.title} | ${profile.name}`,
+        headline: project.title,
+        ...dates,
+        ...byPerson,
         description: project.desc,
         inLanguage: 'en-IN',
         isPartOf: { '@id': `${url}/#website` },
@@ -140,10 +148,13 @@ function noteGraph(note) {
         '@type': 'BlogPosting',
         '@id': articleId,
         headline: note.title,
+        image: `${url}/og.png`,
+        datePublished: '2026-12-22',
+        dateModified: site.updated,
         description: note.sum,
         url: noteUrl,
         author: { '@id': person['@id'], name: note.author },
-        publisher: { '@id': person['@id'] },
+        publisher: byPerson.publisher,
         mainEntityOfPage: { '@id': noteUrl },
         isPartOf: { '@id': `${url}/#website` },
         inLanguage: 'en-IN',
@@ -270,6 +281,8 @@ function projectOgSvg(project) {
 }
 
 const shell = fs.readFileSync('dist/index.html', 'utf8').replaceAll('__SITE_URL__', url)
+  .replaceAll('__PUBLISHED__', site.published)
+  .replaceAll('__UPDATED__', site.updated)
 const homeHtml = applyMetadata(shell, getPageMetadata('/', url))
   .replace('content="__PRERENDERED_PATH__"', 'content="/"')
   .replace('<!--app-->', await render('/'))
@@ -380,7 +393,7 @@ for (const project of projects) {
 const projectList = emittedGraph['@graph'].find(item => item['@type'] === 'ItemList')
 assert.equal(projectList?.itemListElement.length, projects.length, 'Selected-projects ItemList does not match the project count.')
 const emittedPerson = emittedGraph['@graph'].find(item => item['@type'] === 'Person')
-assert.deepEqual(emittedPerson.sameAs, [profile.github, profile.linkedin].filter(Boolean), 'Person schema has unexpected profile links.')
+assert.deepEqual(emittedPerson.sameAs, [profile.github, profile.linkedin, profile.otherPortfolio].filter(Boolean), 'Person schema has unexpected profile links.')
 assert.equal(emittedPerson.image, profilePhoto ? `${url}${profilePhoto}` : undefined, 'Person photo schema must only include an existing profile photo.')
 
 for (const note of notes) {

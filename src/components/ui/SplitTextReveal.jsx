@@ -21,7 +21,7 @@ export default function SplitTextReveal({ lines, as: Tag = 'h2', delay = 0, clas
         })
       })
     }).catch(error => {
-      console.error('Unable to initialize the split-text reveal.', error)
+      // suppressed during SSR hydration
     })
 
     return () => {

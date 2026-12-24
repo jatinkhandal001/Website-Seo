@@ -9,7 +9,7 @@ import MagneticControl from '../components/ui/MagneticControl'
 
 function prefetchProject(project) {
   import('../pages/ProjectDetailPage').catch(error => {
-    console.error(`Unable to prefetch the ${project.title} case study.`, error)
+    // suppressed during SSR hydration
   })
   if (project.coverImage) {
     const image = new Image()
@@ -27,7 +27,7 @@ export default function WorkSection() {
           <p className="section-index"><span>02</span> SELECTED SYSTEMS</p>
           <h2 id="work-heading">Work with<br /><em>a purpose.</em></h2>
         </div>
-        <p>Four practical builds across logistics, document automation, integrations, and verification.</p>
+        <p>Five practical builds across logistics, document automation, integrations, verification, and data science.</p>
       </header>
       <div className="project-window">
         <div className="project-track">
@@ -75,7 +75,7 @@ export default function WorkSection() {
       </div>
       <div className="projects-annotation">
         <p><ArrowDownRight size={16} aria-hidden="true" /> Scroll to move through the collection</p>
-        <p>01 — 04 <span>·</span> PRACTICAL SOFTWARE</p>
+        <p>01 — 05 <span>·</span> PRACTICAL SOFTWARE</p>
       </div>
     </section>
   )

@@ -37,7 +37,7 @@ export default function Architecture() {
           <div className="architecture-summary">
             <p className="architecture-description" aria-live="polite">{flow.description}</p>
             <a className="architecture-project-link" href={`#project-${flow.id}`}>
-              Explore related project <span aria-hidden="true">↗</span>
+              Explore related project <span aria-hidden="true">↑</span>
             </a>
           </div>
         </div>

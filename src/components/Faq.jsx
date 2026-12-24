@@ -7,7 +7,7 @@ export default function Faq() {
       <p className="intro">Quick answers about who I am, what I build and how to reach me.</p>
       <div className="faq-list">
         {faqs.map(({ q, a }) => (
-          <details key={q}><summary>{q}</summary><p>{a}</p></details>
+          <details key={q}><summary><h3>{q}</h3></summary><p>{a}</p></details>
         ))}
       </div>
     </Section>

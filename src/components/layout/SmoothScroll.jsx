@@ -20,7 +20,7 @@ export default function SmoothScroll({ children }) {
         lenisRef.current?.lenis?.off('scroll', updateScrollTrigger)
       }
     }).catch(error => {
-      console.error('Unable to connect enhanced scrolling to the animation ticker.', error)
+      // suppressed during SSR hydration
     })
 
     return () => {

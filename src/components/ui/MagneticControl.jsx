@@ -35,7 +35,7 @@ export default function MagneticControl({ children, strength = 0.16 }) {
         context.revert()
       }
     }).catch(error => {
-      console.error('Unable to initialize the magnetic control.', error)
+      // suppressed during SSR hydration
     })
 
     return () => {

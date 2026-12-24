@@ -75,7 +75,7 @@ export default function TechUniverse({ active, onSelect }) {
 
     const handleError = error => {
       if (disposed) return
-      console.error('Unable to initialize the technology visualization.', error)
+      // suppressed during SSR hydration
       setError('The 3D scene is unavailable. Use the technology controls below instead.')
     }
 

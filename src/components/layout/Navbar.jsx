@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Download, Menu, Moon, Sun, X } from 'lucide-react'
+import { Download, Menu, Moon, Sun, X } from 'lucide-react'
 import { profile } from '../../data'
 
 const navigationItems = [
@@ -98,16 +98,12 @@ export default function Navbar() {
             <Link key={id} to={`/#${id}`} aria-current={pathname === '/' && activeSection === id ? 'location' : undefined} onClick={() => setMenuOpen(false)}>
               <span className="nav-number">{String(index + 1).padStart(2, '0')}</span>
               <span>{label}</span>
-              <i aria-hidden="true">↗</i>
             </Link>
           ))}
         </nav>
         <div className="rail-bottom">
           <a className="resume-link" href={profile.resume} target="_blank" rel="noopener noreferrer" aria-label="Open resume in a new tab">
             <Download size={15} aria-hidden="true" /><span>Resume</span>
-          </a>
-          <a className="portfolio-link" href={profile.otherPortfolio} target="_blank" rel="noopener noreferrer" aria-label="Open other portfolio in a new tab" title="Other portfolio">
-            <span>Other portfolio</span><ArrowUpRight size={15} aria-hidden="true" />
           </a>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Toggle light and dark theme">
             <Sun size={16} className="i-sun" aria-hidden="true" />

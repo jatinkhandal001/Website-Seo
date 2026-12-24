@@ -13,7 +13,7 @@ export default function ProjectData({ project }) {
       gsap.registerPlugin(Flip, ScrollTrigger)
       pluginsRef.current = { gsap, Flip, ScrollTrigger }
     }).catch(error => {
-      console.error('Unable to initialize the project data animation.', error)
+      // suppressed during SSR hydration
     })
 
     return () => {

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { projects, stack } from '../data'
 
 const stats = [
-  { value: 4, suffix: '', label: 'Production-style systems shipped' },
-  { value: 3, suffix: '', label: 'Industry internships completed' },
-  { value: 10000, suffix: '+', label: 'Records used to tune ML models' },
-  { value: 91, suffix: '%', label: 'F1 score reached on classifier' },
+  { value: projects.length, suffix: '', label: 'Featured projects in my portfolio' },
+  { value: stack.length, suffix: '', label: 'Technologies in my full-stack toolkit' },
 ]
 
 function Counter({ value, suffix }) {
@@ -36,9 +35,9 @@ function Counter({ value, suffix }) {
 
 export default function StatsBand() {
   return (
-    <section className="stats-band" aria-label="Highlights">
-      <p className="stats-kicker">Proven in practice</p>
-      <h2>Real systems. Measured results.</h2>
+    <section className="stats-band" aria-label="Full-stack highlights">
+      <p className="stats-kicker">Full-stack toolkit</p>
+      <h2>Projects and tools, end to end.</h2>
       <ul>
         {stats.map(s => (
           <li key={s.label}><strong><Counter value={s.value} suffix={s.suffix} /></strong><span>{s.label}</span></li>
